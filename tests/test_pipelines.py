@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-import torch
 import yaml
 
 import deep_image_matching as dim
@@ -335,9 +334,8 @@ def test_keynet(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_dedode_nn(data_dir):
-    if not torch.cuda.is_available():
-        pytest.skip("DeDoDe is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "dedode+kornia_matcher",
@@ -372,9 +370,8 @@ def test_loftr(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_roma(data_dir):
-    if not torch.cuda.is_available():
-        pytest.skip("ROMA is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "roma",
@@ -391,9 +388,8 @@ def test_roma(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_roma_tiling(data_dir, config_file_tiling):
-    if not torch.cuda.is_available():
-        pytest.skip("ROMA is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "roma",
