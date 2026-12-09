@@ -30,7 +30,7 @@ jobs:
           version: "latest"
 
       - name: Setup Python
-        run: uv python install 3.9
+        run: uv python install 3.12
 
       - name: Create virtual environment
         run: uv venv

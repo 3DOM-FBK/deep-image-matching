@@ -1,0 +1,4 @@
+# The image only needs the dependency files. The code is bind-mounted at run time.
+*
+!pyproject.toml
+!uv.lock

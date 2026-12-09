@@ -1,0 +1,10 @@
+# NVIDIA GPU for the `dim` service. Needs the NVIDIA driver on the host and, on
+# Linux, the NVIDIA Container Toolkit (on Windows: Docker Desktop with WSL2). Add it
+# to COMPOSE_FILE in .env, see .env.example.
+
+services:
+  dim:
+    gpus: all
+    environment:
+      # Tests marked `gpu` fail instead of being skipped when the GPU is not visible.
+      DIM_REQUIRE_GPU: "1"

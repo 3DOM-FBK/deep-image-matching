@@ -11,7 +11,7 @@
    Then, install the project in development mode with all dependencies:
 
    ```bash
-   uv sync --dev
+   uv sync --python 3.12 --group dev
    ```
 
 2. Initialize the pre-commit hooks
@@ -56,3 +56,15 @@
 6. Open a pull request
 
    Please open a pull request on GitHub to the `dev` branch, and make sure that the tests are passing.
+
+## Releasing a new version
+
+The version is defined only in `pyproject.toml` (`deep_image_matching.__version__` reads it from the installed package). To bump it:
+
+```bash
+uv version --bump patch   # or minor, major
+git commit -am "bump version to $(uv version --short)"
+git tag "$(uv version --short)"
+```
+
+`uv version --bump` also updates `uv.lock`. Run `uv version --bump patch --dry-run` to see the result without writing it.

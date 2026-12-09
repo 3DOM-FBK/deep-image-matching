@@ -1,0 +1,39 @@
+# deep-image-matching in Docker, on the CPU. Add docker-compose.gpu.yml for an NVIDIA
+# GPU: choose the files once per machine with COMPOSE_FILE in .env (see .env.example
+# and docs/installation.md).
+#
+#   docker compose build
+#   docker compose run --rm dim                    # shell
+#   docker compose run --rm dim pytest             # tests
+#   docker compose run --rm dim python -m deep_image_matching --help
+
+services:
+  dim:
+    image: deep-image-matching
+    build:
+      context: .
+      # Without a value, an argument is passed only when it is set in .env or in the
+      # shell; otherwise the default in the Dockerfile applies.
+      args:
+        - UID
+        - GID
+        - SYNC_ARGS
+        - PYTHON_VERSION
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    volumes:
+      # The repository: edits apply without rebuilding the image.
+      - .:/workspace
+      # Your datasets (images and results), at /data. The folder must exist.
+      - type: bind
+        source: ${DATA_DIR:-./data}
+        target: /data
+        bind:
+          create_host_path: false
+      # Model weights downloaded at the first use. A name is a Docker volume, a path
+      # a bind mount of that host folder.
+      - ${TORCH_CACHE:-torch-cache}:/home/app/.cache/torch
+
+volumes:
+  torch-cache:
