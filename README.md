@@ -89,27 +89,39 @@ For quick examples, see:
 
 ## Local Installation
 
-For installing deep-image-matching, we recommend using [uv](https://docs.astral.sh/uv/) for fast and reliable package management:
+Deep-image-matching requires **Python 3.11 to 3.13** (Python 3.14 is not supported yet, because the locked PyTorch has no wheels for it). We recommend [uv](https://docs.astral.sh/uv/), which creates the environment and installs the locked dependencies in one command:
 
 ```bash
 # Install uv if you haven't already
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Create and activate a virtual environment
-uv venv --python 3.9
+git clone https://github.com/3DOM-FBK/deep-image-matching.git
+cd deep-image-matching
+
+# Create .venv and install DIM (editable) with its locked dependencies
+uv sync --python 3.12
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 ```
 
-Then, you can install deep-image-matching using uv:
+Pass `--python 3.12` (or 3.11 or 3.13): without it uv may pick a newer Python installed on your system, and the installation fails with "torch only has wheels with ABI tags cp311, cp312, cp313". Alternatively, write the version in a `.python-version` file.
 
-```bash
-uv pip install -e .
-```
+`uv sync` installs DIM and its runtime dependencies, including `pycolmap` (4.2 or newer, required for the 3D reconstruction). Optional dependencies are extras, and the tools for working on the code is a dependency group:
 
-This command will install the package in editable mode, allowing you to modify the source code and see changes immediately without needing to reinstall. If you want to use deep-image-matching as a non-editable library, you can also install it without the `-e` flag.
+| What | Command |
+|---|---|
+| DIM and its runtime dependencies only | `uv sync` |
+| Add pydegensac (DEGENSAC geometric verification) | `uv sync --extra degensac` |
+| Add the dependencies of the deprecated SE2-LoFTR matcher | `uv sync --extra se2loftr` |
+| Several extras, or all of them | `uv sync --extra degensac --extra se2loftr`, `uv sync --all-extras` |
+| Development tools: pytest, ruff, ipykernel, pre-commit, mkdocs and pydegensac (group `dev`) | `uv sync --group dev` |
 
-This will also install `pycolmap` as a dependency, which is required for running the 3D reconstruction.
-If you have any issues with `pycolmap`, you can manually install it following the official instructions [here](https://colmap.github.io/pycolmap/index.html).
+`uv sync` makes the environment match exactly what you ask for, so a later `uv sync` with different options removes the packages installed before. Use `uv sync --inexact` to keep them, or repeat the options.
+
+To use DIM from another project, without cloning it, install it with extras in the same way: `uv pip install "deep-image-matching[degensac] @ git+https://github.com/3DOM-FBK/deep-image-matching.git"`. This does not use the lock file, so the dependency versions may differ from the tested ones.
+
+- pycolmap: if you have any issues, install it following the official instructions [here](https://colmap.github.io/pycolmap/index.html).
+- pydegensac is optional. Without it, DIM uses MAGSAC from OpenCV. pydegensac 0.3.1 and newer have wheels for Python 3.8 to 3.15; only the old 0.1.x releases required Python 3.11 or older.
+- The SE2-LoFTR matcher is deprecated (kept for compatibility, to be removed in a future release). Selecting it without the `se2loftr` extra raises an error that names the extra.
 
 To verify that deep-image-matching is correctly installed, you can try to import the package in a Python shell:
 
@@ -117,10 +129,11 @@ To verify that deep-image-matching is correctly installed, you can try to import
 import deep_image_matching as dim
 ```
 
-To test most of the functionality, run the tests to check if deep-image-matching is correctly installed, run:
+To test most of the functionality, install the development tools and run the tests (tests that need a CUDA GPU are skipped without one):
 
 ```bash
-uv run pytests
+uv sync --python 3.12 --group dev
+uv run pytest
 ```
 
 For more information, check the [documentation](https://3dom-fbk.github.io/deep-image-matching/installation/).
@@ -143,10 +156,12 @@ If you have any issue with uv, you prefer to have a global installation of DIM, 
 git clone https://github.com/3DOM-FBK/deep-image-matching.git
 cd deep-image-matching
 
-conda create -n deep-image-matching python=3.9
+conda create -n deep-image-matching python=3.12
 conda activate deep-image-matching
-pip install -e .
+pip install -e .            # or, with extras: pip install -e ".[degensac]"
 ```
+
+With pip, the locked versions in `uv.lock` are not used and the development tools are not installed (`pip install pytest` to run the tests).
 
 ### Docker Installation
 
