@@ -123,39 +123,36 @@ The Docker image contains the locked dependencies only; the repository is mounte
 
 ```bash
 git clone https://github.com/3DOM-FBK/deep-image-matching.git && cd deep-image-matching
-cp .env.example .env          # set UID/GID (id -u, id -g), DATA_DIR and, for a GPU, COMPOSE_FILE
+cp .env.example .env          # set UID/GID (id -u, id -g) and DATA_DIR
 mkdir -p data                 # or point DATA_DIR at an existing folder with your datasets
 docker compose build          # the first time it downloads PyTorch, a few minutes
 
-docker compose run --rm dim                                   # shell in the container
-docker compose run --rm dim pytest                            # tests
+docker compose run --rm dim                                   # shell in the container (CPU)
+docker compose run --rm dim pytest                            # tests (CPU)
 docker compose run --rm dim python -m deep_image_matching --dir /data/my_images --pipeline superpoint+lightglue
 ```
+
+There are two services with the same image: `dim` (CPU) and `dim-gpu` (NVIDIA GPU, see below). Use `dim-gpu` instead of `dim` in the commands above to run on the GPU.
 
 Inside the container the repository is at `/workspace` and your data at `/data`. Files written there stay on the host.
 
 ### NVIDIA GPU
 
-Add the GPU file to `COMPOSE_FILE` in `.env` (separated by `:`; on Windows with WSL2, run everything inside the WSL distribution):
+Run the `dim-gpu` service instead of `dim`:
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml
+docker compose run --rm dim-gpu pytest
+docker compose run --rm dim-gpu python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-Then the same commands run on the GPU, and tests marked `gpu` fail instead of being skipped when the GPU is not visible (`DIM_REQUIRE_GPU=1`). Check that the container sees it:
-
-```bash
-docker compose run --rm dim python -c "import torch; print(torch.cuda.is_available())"
-```
-
-Without the GPU file the container runs on the CPU, also on a GPU machine. `docker compose config` prints the merged configuration, to check what is loaded.
+It needs the NVIDIA driver on the host and, on Linux, the NVIDIA Container Toolkit (on Windows: Docker Desktop with WSL2; run everything inside the WSL distribution). Tests marked `gpu` fail instead of being skipped when the GPU is not visible (`DIM_REQUIRE_GPU=1`). Compose cannot fall back to the CPU automatically: on a machine without a GPU, `dim-gpu` fails to start with `no known GPU vendor found` or `could not select device driver`, so use `dim` there. The same image is used by both services.
 
 ### Running on a remote GPU machine
 
 To use a GPU workstation from your laptop, update the branch on the workstation and run Docker Compose there over SSH:
 
 ```bash
-ssh workstation "cd deep-image-matching && git fetch && git switch my-branch && git pull && docker compose run --rm -T dim pytest"
+ssh workstation "cd deep-image-matching && git fetch && git switch my-branch && git pull && docker compose run --rm -T dim-gpu pytest"
 ```
 
 (`-T` disables the terminal, which is not available in a non-interactive SSH command.) The repository and the data are bind-mounted on the machine where Docker runs, so they have to be there. A remote Docker context (`docker context create ... --docker host=ssh://...`) only works if the repository has the same absolute path on both machines, because Compose sends the local path to the remote daemon.
@@ -168,7 +165,6 @@ All are set in `.env` (see `.env.example`) or in the shell for one command.
 |---|---|---|---|
 | `UID`, `GID` | build | 1000 | host user, so that files in the mounts belong to you |
 | `DATA_DIR` | run | `./data` | datasets, mounted at `/data`; the folder must exist |
-| `COMPOSE_FILE` | every command | base file | compose files to load (add the GPU file) |
 | `TORCH_CACHE` | run | `torch-cache` | model weights: a Docker volume name, or the path of an existing host folder |
 | `SYNC_ARGS` | build | `--group dev --extra degensac` | dependencies in the image, as arguments of `uv sync` |
 | `PYTHON_VERSION` | build | `3.12` | Python version of the image |
