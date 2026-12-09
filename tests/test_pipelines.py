@@ -210,6 +210,25 @@ def test_tiling_grid(data_dir, config_file_tiling):
     config_file_tiling.unlink()
 
 
+def test_loftr_tiling(data_dir, config_file_tiling):
+    prm = {
+        "dir": data_dir,
+        "pipeline": "loftr",
+        "strategy": "sequential",
+        "overlap": 1,
+        "tiling": "preselection",
+        "config_file": config_file_tiling,
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()
+
+
 def test_tiling_exhaustive(data_dir, config_file_tiling):
     prm = {
         "dir": data_dir,

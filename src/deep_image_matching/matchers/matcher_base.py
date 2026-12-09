@@ -647,7 +647,10 @@ class DetectorFreeMatcherBase(metaclass=ABCMeta):
         logger.debug(f"Running inference on device {self._device}")
 
         # Load extractor and matcher for the preselection
-        if self.config["general"]["tile_selection"] == TileSelection.PRESELECTION:
+        if self.config["general"]["tile_selection"] in (
+            TileSelection.PRESELECTION,
+            TileSelection.PRESELECTION_AFFINE_TRANSFORM,
+        ):
             sp_cfg = {
                 "nms_radius": 5,
                 "max_keypoints": 4000,
@@ -1157,7 +1160,7 @@ def tile_selection(
                 ax.scatter(kp[:, 0], kp[:, 1], s=s, c=c)
                 ax.axis("off")
                 ax.set_aspect("equal")
-            for lim0, lim1 in zip(t_orig0.values(), t_orig0.values()):
+            for lim0, lim1 in zip(t_orig0.values(), t_orig1.values()):
                 axes[0].axvline(lim0[0])
                 axes[0].axhline(lim0[1])
                 axes[1].axvline(lim1[0])
