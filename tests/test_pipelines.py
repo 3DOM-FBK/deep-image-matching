@@ -408,5 +408,36 @@ def test_roma_tiling(data_dir, config_file_tiling):
     config_file_tiling.unlink()
 
 
+def test_se2loftr_without_extra_raises_clear_error():
+    import importlib.util
+
+    from deep_image_matching import matchers
+    from deep_image_matching.matchers.matcher_base import matcher_loader
+
+    if importlib.util.find_spec("e2cnn") and importlib.util.find_spec("yacs"):
+        pytest.skip("the se2loftr extra is installed")
+    with pytest.raises(ImportError, match="se2loftr"):
+        matcher_loader(matchers, "se2loftr")
+
+
+@pytest.mark.gpu
+def test_se2loftr(data_dir):
+    pytest.importorskip("e2cnn", reason="needs the se2loftr extra")
+    prm = {
+        "dir": data_dir,
+        "pipeline": "se2loftr",
+        "strategy": "sequential",
+        "overlap": 1,
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()
+
+
 if __name__ == "__main__":
     pytest.main([f"{__file__}"])
