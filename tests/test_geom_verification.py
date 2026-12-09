@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from deep_image_matching import GeometricVerification
+from deep_image_matching.matchers.matcher_base import gv_threshold_scale
 from deep_image_matching.utils.geometric_verification import geometric_verification
 
 
@@ -64,6 +65,20 @@ def test_invalid_method_name(tie_points):
     method = "invalid_method"
     with pytest.raises(ValueError):
         geometric_verification(kpts0=kpts0, kpts1=kpts1, method=method)
+
+
+@pytest.mark.parametrize(
+    "image_size, tile_size, expected",
+    [
+        (1500, 864, 1),  # smaller than two tiles: the factor must not be 0
+        (1500, 1200, 1),
+        (1728, 864, 1),
+        (4000, 864, 2),
+        (8000, 864, 4),
+    ],
+)
+def test_gv_threshold_scale_is_at_least_one(image_size, tile_size, expected):
+    assert gv_threshold_scale(image_size, tile_size) == expected
 
 
 if __name__ == "__main__":

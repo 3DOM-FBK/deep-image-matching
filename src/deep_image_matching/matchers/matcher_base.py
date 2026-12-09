@@ -731,7 +731,7 @@ class DetectorFreeMatcherBase(metaclass=ABCMeta):
         if self._tiling == TileSelection.NONE:
             scale_fct = 1
         else:
-            scale_fct = np.floor(max(img_shape) / self.max_tile_size / 2)
+            scale_fct = gv_threshold_scale(max(img_shape), self.max_tile_size)
         gv_threshold = self.config["general"]["gv_threshold"] * scale_fct
 
         # Apply geometric verification
@@ -1343,6 +1343,20 @@ def tile_selection(
     timer.print("Tile selection")
 
     return tile_pairs
+
+
+def gv_threshold_scale(image_size: int, tile_size: int) -> float:
+    """Factor applied to the geometric verification threshold of tiled matching.
+
+    It grows with the number of tiles across the image, and is never below 1: for an
+    image smaller than twice the tile size the plain threshold applies (a factor of 0
+    would make the verification ineffective).
+
+    Args:
+        image_size: Larger side of the image, in pixels.
+        tile_size: Larger side of the tile, in pixels.
+    """
+    return max(1.0, float(np.floor(image_size / tile_size / 2)))
 
 
 def load_image_np(img_path: Path, as_float: bool = True, grayscale: bool = False):

@@ -15,7 +15,7 @@ from ..thirdparty.RoMa.roma import roma_outdoor
 from ..utils.geometric_verification import geometric_verification
 from ..utils.tiling import Tiler
 from ..visualization import viz_matches_cv2
-from .matcher_base import DetectorFreeMatcherBase, tile_selection
+from .matcher_base import DetectorFreeMatcherBase, gv_threshold_scale, tile_selection
 
 logger = logging.getLogger("dim")
 
@@ -143,7 +143,7 @@ class RomaMatcher(DetectorFreeMatcherBase):
         # Rescale threshold according the image original image size
         img_shape = cv2.imread(str(img0)).shape
         tile_size = max(self.config["general"]["tile_size"])
-        scale_fct = np.floor(max(img_shape) / tile_size / 2)
+        scale_fct = gv_threshold_scale(max(img_shape), tile_size)
         gv_threshold = self.config["general"]["gv_threshold"] * scale_fct
 
         # Apply geometric verification
