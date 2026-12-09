@@ -43,6 +43,22 @@ def test_valid_method_name(tie_points):
     assert isinstance(result[1], np.ndarray)
 
 
+def test_pydegensac_missing_falls_back_to_magsac(tie_points, monkeypatch):
+    import importlib
+
+    real_import = importlib.import_module
+
+    def no_pydegensac(name, *args, **kwargs):
+        if name == "pydegensac":
+            raise ImportError
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib, "import_module", no_pydegensac)
+    kpts0, kpts1 = tie_points
+    F, mask = geometric_verification(kpts0=kpts0, kpts1=kpts1, method="pydegensac")
+    assert mask.dtype == bool and len(mask) == len(kpts0)
+
+
 def test_invalid_method_name(tie_points):
     kpts0, kpts1 = tie_points
     method = "invalid_method"

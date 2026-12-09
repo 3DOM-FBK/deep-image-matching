@@ -9,6 +9,12 @@ from ..constants import GeometricVerification
 
 logger = logging.getLogger("dim")
 
+PYDEGENSAC_MISSING_MSG = (
+    "pydegensac is not installed: using MAGSAC (OpenCV) for geometric verification. "
+    "Install the optional extra to use it: pip install 'deep-image-matching[degensac]'."
+)
+_pydegensac_warned = False
+
 pydegesac_default_params = {
     "laf_consistensy_coef": -1.0,
     "error_type": "sampson",
@@ -105,12 +111,13 @@ def geometric_verification(
         try:
             pydegensac = importlib.import_module("pydegensac")
         except ImportError:
-            logger.warning(
-                "Pydegensac not available. Using RANSAC (OpenCV) for geometric verification."
-            )
-            fallback = True
+            global _pydegensac_warned
+            if not _pydegensac_warned:
+                logger.warning(PYDEGENSAC_MISSING_MSG)
+                _pydegensac_warned = True
+            method = GeometricVerification.MAGSAC
 
-    if method == GeometricVerification.PYDEGENSAC and not fallback:
+    if method == GeometricVerification.PYDEGENSAC:
         try:
             params = {**pydegesac_default_params, **kwargs}
             F, inlMask = pydegensac.findFundamentalMatrix(
