@@ -1,9 +1,22 @@
-__version__ = "2.0.0"
-
 import importlib
 import logging
 from collections import OrderedDict
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _package_version
+from pathlib import Path
 from time import time
+
+# The version is defined only in pyproject.toml (bump it with `uv version --bump`)
+try:
+    __version__ = _package_version("deep-image-matching")
+except PackageNotFoundError:  # not installed (e.g., PYTHONPATH): read it from the source tree
+    try:
+        import tomllib
+
+        _pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+        __version__ = tomllib.loads(_pyproject.read_text())["project"]["version"]
+    except Exception:
+        __version__ = "unknown"
 
 time_dict = OrderedDict()
 time_dict["start"] = time()
