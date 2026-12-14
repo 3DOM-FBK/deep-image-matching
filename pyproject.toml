@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "deep-image-matching"
 description = "Multiview matching with deep-learning and hand-crafted local features for COLMAP and other SfM software."
-version = "2.0.0"
+version = "2.1.0"
 readme = "README.md"
 authors = [
   { name = "Francesco Ioli", email = "francesco.ioli@polimi.it" },

@@ -354,7 +354,7 @@ wheels = [
 
 [[package]]
 name = "deep-image-matching"
-version = "2.0.0"
+version = "2.1.0"
 source = { editable = "." }
 default-groups = []
 dependencies = [

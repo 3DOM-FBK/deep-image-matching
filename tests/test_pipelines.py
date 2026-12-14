@@ -441,3 +441,42 @@ def test_se2loftr(data_dir):
 
 if __name__ == "__main__":
     pytest.main([f"{__file__}"])
+
+
+# Test rotation-invariant SuperPoint+LightGlue pair matcher
+def test_rotate_keypoints_roundtrip() -> None:
+    import numpy as np
+
+    from deep_image_matching.matchers.superpoint_lightglue_pair import (
+        rotate_image_90,
+        rotate_keypoints_90,
+        rotate_keypoints_back,
+    )
+
+    shape = (6, 10)  # (H, W)
+    img = np.zeros(shape, dtype=np.uint8)
+    kpt = np.array([[7.0, 2.0]], dtype=np.float32)  # (x, y)
+    img[2, 7] = 1
+    for k in range(1, 4):
+        rot_img = rotate_image_90(img, k)
+        rot_kpt = rotate_keypoints_90(kpt, shape, k)
+        x, y = rot_kpt[0].astype(int)
+        assert rot_img[y, x] == 1  # keypoint follows the pixel
+        np.testing.assert_allclose(rotate_keypoints_back(rot_kpt, shape, k), kpt)
+
+
+def test_sp_lg_pair_bruteforce(data_dir) -> None:
+    prm = {
+        "dir": data_dir,
+        "pipeline": "superpoint+lightglue_pair",
+        "strategy": "bruteforce",
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+        "force_cpu": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()
