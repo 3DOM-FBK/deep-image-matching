@@ -72,15 +72,12 @@ uv sync --python 3.12 --group dev
 uv run pytest tests
 ```
 
-### Why uv?
+<details>
+<summary>Why uv?</summary>
 
-This project has migrated from conda/pip to [uv](https://docs.astral.sh/uv/) for dependency management. Benefits include:
+DIM uses <a href="https://docs.astral.sh/uv/">uv</a> instead of conda/pip because it resolves and installs dependencies much faster, and <code>uv.lock</code> gives reproducible environments across machines and operating systems, with Python version and virtual environment management built in.
 
-- Faster installation: uv is significantly faster than pip for dependency resolution and installation
-- Better dependency resolution: More reliable resolution of complex dependency trees
-- Lockfile support: `uv.lock` ensures reproducible installations across different environments
-- Integrated tooling: Built-in support for virtual environments, Python version management, and project building
-- Cross-platform consistency: Better support for different operating systems and architectures
+</details>
 
 ## Conda/pip installation
 
