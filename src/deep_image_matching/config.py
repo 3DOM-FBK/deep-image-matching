@@ -44,6 +44,8 @@ cli_options_defaults = {
 # General configuration for the matching process.
 # It defines the quality of the matching process, the tile selection strategy, the tiling grid, the overlap between tiles, the geometric verification method, and the geometric verification parameters.
 conf_general = {
+    # Behaviour on out-of-memory errors: "skip" (skip the item and report it) or "raise"
+    "on_oom": "skip",
     # Image resolution presets:
     #   Quality.HIGHEST (x2)
     #   Quality.HIGH (x1 - full resolutions)

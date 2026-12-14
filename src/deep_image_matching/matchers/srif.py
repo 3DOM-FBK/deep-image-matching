@@ -251,15 +251,9 @@ class LOFTRMatcher(DetectorFreeMatcherBase):
             timg1_ = self._frame2tensor(tiles1[tidx1], self._device)
 
             # Run inference
-            try:
-                with torch.inference_mode():
-                    input_dict = {"image0": timg0_, "image1": timg1_}
-                    correspondences = self.matcher(input_dict)
-            except torch.cuda.OutOfMemoryError as e:
-                logger.error(
-                    f"Out of memory error while matching tile pair ({tidx0}, {tidx1}). Try using a lower quality level or a smaller tile size (increase the tile numbers)."
-                )
-                raise e
+            with torch.inference_mode():
+                input_dict = {"image0": timg0_, "image1": timg1_}
+                correspondences = self.matcher(input_dict)
 
             # Get matches and restore original image coordinates
             mkpts0 = correspondences["keypoints0"].cpu().numpy()
