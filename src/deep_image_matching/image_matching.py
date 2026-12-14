@@ -100,7 +100,7 @@ def find_matches_per_rotation(
             F, inlMask = geometric_verification(
                 features["feat0"]["keypoints"][matches[:, 0], :],
                 features["feat1"]["keypoints"][matches[:, 1], :],
-                GeometricVerification.PYDEGENSAC,
+                GeometricVerification.MAGSAC,
                 threshold=1,
                 confidence=0.9999,
                 max_iters=10000,
@@ -219,7 +219,7 @@ class ImageMatcher:
     default_conf_general = {
         "quality": Quality.MEDIUM,
         "tile_selection": TileSelection.NONE,
-        "geom_verification": GeometricVerification.PYDEGENSAC,
+        "geom_verification": GeometricVerification.MAGSAC,
         "output_dir": "output",
         "tile_size": [2048, 1365],
         "tile_overlap": 0,

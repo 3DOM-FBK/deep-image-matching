@@ -51,7 +51,7 @@ def log_error(err: Exception, method: str, fallback: bool = False) -> None:
 def geometric_verification(
     kpts0: np.ndarray = None,
     kpts1: np.ndarray = None,
-    method: Union[str, int, GeometricVerification] = "pydegensac",
+    method: Union[str, int, GeometricVerification] = "magsac",
     threshold: float = 1,
     confidence: float = 0.9999,
     max_iters: int = 10000,
