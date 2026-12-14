@@ -1,7 +1,10 @@
+import inspect
+
 import numpy as np
 import pytest
 
 from deep_image_matching import GeometricVerification
+from deep_image_matching.config import conf_general
 from deep_image_matching.matchers.matcher_base import gv_threshold_scale
 from deep_image_matching.utils.geometric_verification import geometric_verification
 
@@ -83,3 +86,9 @@ def test_gv_threshold_scale_is_at_least_one(image_size, tile_size, expected):
 
 if __name__ == "__main__":
     pytest.main([__file__])
+
+
+def test_default_method_is_magsac():
+    default = inspect.signature(geometric_verification).parameters["method"].default
+    assert default == "magsac"
+    assert conf_general["geom_verification"] == GeometricVerification.MAGSAC
