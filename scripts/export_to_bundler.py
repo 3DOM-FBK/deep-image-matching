@@ -7,21 +7,58 @@ from pathlib import Path
 
 def build_tracks(
     colmap_database_path: Path,
+    pycolmap_version: str,
+    match_type: str = "raw",
     ):
     
-    database = pycolmap.Database(str(colmap_database_path))
-    all_pairs, all_matches = database.read_all_matches()
-
-
+    if pycolmap_version == "3.13.0" or pycolmap_version >= "4.1.0":
+        database = pycolmap.Database.open(str(colmap_database_path))
+    else:
+        database = pycolmap.Database(str(colmap_database_path))
+    
+    print(f"[DEBUG] Using match type: {match_type}")
+    
     G = nx.Graph()
-    for pairs, matches in zip(all_pairs, all_matches):
-        image_id1, image_id2 = database.pair_id_to_image_pair(pairs)
-        #if geom.config != pycolmap.TwoViewGeometryConfig.SUCCESS:
-        #    continue
-        for (i1, i2) in matches:
-            G.add_edge((image_id1, i1), (image_id2, i2))
+    total_match_count = 0
+    verified_match_count = 0
+    
+    if match_type == "raw":
+        all_pairs, all_matches = database.read_all_matches()
+        print(f"[DEBUG] Found {len(all_pairs)} image pairs in database")
+        
+        for pairs, matches in zip(all_pairs, all_matches):
+            total_match_count += len(matches)
+            image_id1, image_id2 = pycolmap.pair_id_to_image_pair(pairs)
+            
+            for (i1, i2) in matches:
+                G.add_edge((image_id1, i1), (image_id2, i2))
+        
+        print(f"[DEBUG] Total raw matches: {total_match_count}")
+    else:  # match_type == "verified"
+        all_pair_ids, all_geometries = database.read_two_view_geometries()
+        print(f"[DEBUG] Found {len(all_pair_ids)} image pairs in two_view_geometries")
+        
+        for pair_id, geom in zip(all_pair_ids, all_geometries):
+            # Filter for SUCCESS geometry
+            if geom.config != pycolmap.TwoViewGeometryConfiguration.CALIBRATED and \
+               geom.config != pycolmap.TwoViewGeometryConfiguration.UNCALIBRATED:
+                continue
+            
+            if pycolmap_version == "3.13.0":
+                image_id1, image_id2 = pycolmap.pair_id_to_image_pair(pair_id)
+            else:
+                image_id1, image_id2 = pycolmap.pair_id_to_image_pair(pair_id)
+            
+            # Get inlier matches from geometry
+            matches = geom.inlier_matches
+            verified_match_count += len(matches)
+            for (i1, i2) in matches:
+                G.add_edge((image_id1, i1), (image_id2, i2))
+        
+        print(f"[DEBUG] Total verified matches: {verified_match_count}")
 
     tracks = list(nx.connected_components(G))
+    print(f"[DEBUG] Built {len(tracks)} 3D tracks from matches")
     
     return database, tracks
 
@@ -35,6 +72,8 @@ def export_to_bundler(
     images = database.read_all_images()
     num_images = len(images)
     num_points = len(tracks)
+    
+    print(f"[DEBUG] Exporting {num_images} images and {num_points} 3D points to {output_dir}")
 
     cameras = database.read_all_cameras()
     
@@ -89,7 +128,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Export COLMAP database model to Bundler format")
     parser.add_argument("-d", "--colmap_database_path", type=Path, help="Path to the COLMAP database file", required=True)
     parser.add_argument("-o", "--output_dir", type=Path, help="Path to the output dir", required=True)
-    args = parser.parse_args()  
+    parser.add_argument("--matches", type=str, choices=["raw", "verified"], default="raw", help="Type of matches to use: raw (all matches) or verified (geometrically verified only)")
+    args = parser.parse_args()
 
-    database, tracks = build_tracks(args.colmap_database_path)
+    database, tracks = build_tracks(args.colmap_database_path, pycolmap.__version__, match_type=args.matches)
     export_to_bundler(database, tracks, args.output_dir)
