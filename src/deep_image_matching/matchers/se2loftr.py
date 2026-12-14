@@ -18,8 +18,7 @@ try:
     from ..thirdparty.se2loftr.src.loftr import LoFTR
 except ImportError as err:
     raise ImportError(
-        "SE2-LoFTR needs the optional 'se2loftr' dependencies (deprecated, kept for "
-        "compatibility and to be removed in a future release): "
+        "SE2-LoFTR needs the optional 'se2loftr' dependencies: "
         "pip install 'deep-image-matching[se2loftr]'"
     ) from err
 

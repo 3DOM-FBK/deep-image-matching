@@ -49,9 +49,11 @@ Key features:
 | LightGlue | 2023 | [link](https://arxiv.org/pdf/2306.13643) | [link](https://github.com/cvg/LightGlue) | with SuperPoint, DISK, and ALIKED; `superpoint+lightglue_pair` also tries 4 image rotations |
 | LighterGlue | 2023 | [link](https://arxiv.org/pdf/2306.13643) | [link](https://github.com/cvg/LightGlue) | with XFeat |
 | RoMa | 2023 | [link](https://arxiv.org/abs/2305.15404) | [link](https://github.com/Parskatt/RoMa) | dense |
+| SE2-LoFTR | 2022 | [link](https://arxiv.org/abs/2204.10144) | - | rotation-invariant LoFTR; needs the `se2loftr` extra |
+| SRIF | - | - | - | rotation-invariant, runs the SRIF executable; needs the `degensac` extra |
 | Nearest Neighbor | - | - | - | from Kornia |
 
-Older pipelines (SuperGlue, LoFTR, SE2-LoFTR, SRIF, ORB, KeyNet+HardNet, SuperPoint-open) still work but are deprecated and may be removed in a future release.
+Older pipelines (SuperGlue, LoFTR, ORB, KeyNet+HardNet, SuperPoint-open) still work but are deprecated and may be removed in a future release.
 
 ### Supported SfM software
 

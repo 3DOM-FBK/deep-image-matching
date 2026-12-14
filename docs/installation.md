@@ -35,7 +35,7 @@ Optional dependencies are *extras*, selected with `--extra`. The tools for worki
 |---|---|
 | DIM and its runtime dependencies only | `uv sync` |
 | Add pydegensac (DEGENSAC geometric verification) | `uv sync --extra degensac` |
-| Add the dependencies of the deprecated SE2-LoFTR matcher | `uv sync --extra se2loftr` |
+| Add the dependencies of the SE2-LoFTR matcher | `uv sync --extra se2loftr` |
 | Several extras, or all of them | `uv sync --extra degensac --extra se2loftr`, `uv sync --all-extras` |
 | Development tools: pytest, ruff, ipykernel, pre-commit, mkdocs and pydegensac (group `dev`) | `uv sync --group dev` |
 
@@ -44,7 +44,7 @@ Optional dependencies are *extras*, selected with `--extra`. The tools for worki
 The extras have these roles:
 
 - `degensac`: [pydegensac](https://github.com/ducha-aiki/pydegensac). Without it, deep-image-matching uses MAGSAC from OpenCV (the default `geom_verification`), and a request for `PYDEGENSAC` falls back to MAGSAC with a warning.
-- `se2loftr`: `e2cnn` and `yacs`, needed only by the deprecated SE2-LoFTR matcher.
+- `se2loftr`: `e2cnn` and `yacs`, needed only by the SE2-LoFTR matcher.
 - The `dev` group is not part of the published package: it only exists in a clone of the repository.
 
 ### Using DIM from another project
@@ -106,7 +106,7 @@ If you run into any troubles installing Pytorch (and its related packages, such 
 
 #### Pydegensac and SE2-LoFTR
 
-Both are optional (see [Optional dependencies](#optional-dependencies)). pydegensac 0.3.1 and newer have wheels for Python 3.8 to 3.15 on Linux, macOS and Windows; only the old 0.1.x releases required Python 3.11 or older. Selecting the deprecated `se2loftr` pipeline without its extra raises an error that names the extra.
+Both are optional (see [Optional dependencies](#optional-dependencies)). pydegensac 0.3.1 and newer have wheels for Python 3.8 to 3.15 on Linux, macOS and Windows; only the old 0.1.x releases required Python 3.11 or older. Selecting the `se2loftr` pipeline without its extra raises an error that names the extra.
 
 #### Pycolmap
 
