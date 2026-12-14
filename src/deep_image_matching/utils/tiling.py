@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Dict, List, Tuple, Union
 
 import kornia as K
 import numpy as np
@@ -51,7 +50,7 @@ class Tiler:
             )
         self._tiling_mode = tiling_mode
 
-    def compute_tiles(self, input: Union[np.ndarray, torch.Tensor], **kwargs):
+    def compute_tiles(self, input: np.ndarray | torch.Tensor, **kwargs):
         if self._tiling_mode == TilingMode.SIZE:
             return self.compute_tiles_by_size(input=input, **kwargs)
         elif self._tiling_mode == TilingMode.GRID:
@@ -61,11 +60,11 @@ class Tiler:
 
     def compute_tiles_by_size(
         self,
-        input: Union[np.ndarray, torch.Tensor],
-        window_size: Union[int, Tuple[int, int]],
-        overlap: Union[int, Tuple[int, int]] = 0,
-    ) -> Tuple[
-        Dict[int, np.ndarray], Dict[int, Tuple[int, int]], Tuple[int, int, int, int]
+        input: np.ndarray | torch.Tensor,
+        window_size: int | tuple[int, int],
+        overlap: int | tuple[int, int] = 0,
+    ) -> tuple[
+        dict[int, np.ndarray], dict[int, tuple[int, int]], tuple[int, int, int, int]
     ]:
         """
         Compute tiles by specifying the window size and overlap.
@@ -90,7 +89,7 @@ class Tiler:
         """
         if isinstance(window_size, int):
             window_size = (window_size, window_size)
-        elif isinstance(window_size, tuple) or isinstance(window_size, List):
+        elif isinstance(window_size, tuple) or isinstance(window_size, list):
             # transpose to be (H, W)
             window_size = (window_size[1], window_size[0])
         else:
@@ -98,10 +97,10 @@ class Tiler:
 
         if isinstance(overlap, int):
             overlap = (overlap, overlap)
-        elif isinstance(overlap, tuple) or isinstance(window_size, List):
+        elif isinstance(overlap, tuple) or isinstance(window_size, list):
             # transpose to be (H, W)
             overlap = (overlap[1], overlap[0])
-        elif not isinstance(overlap, tuple) or isinstance(window_size, List):
+        elif not isinstance(overlap, tuple) or isinstance(window_size, list):
             raise TypeError("overlap must be an integer or a tuple of integers")
 
         if isinstance(input, np.ndarray):
@@ -122,34 +121,50 @@ class Tiler:
         # This returns a tuple of 2 int (vertical, horizontal)
         # NOTE: from version 0.7.1 compute_padding() returns a tuple of 2 int and not 4 ints (top, bottom, left, right) anymore.
         padding = K.contrib.compute_padding((H, W), window_size)
-        stride = [w - o for w, o in zip(window_size, overlap)]
+        stride = [w - o for w, o in zip(window_size, overlap, strict=False)]
         # Convert to numpy for manual patch extraction
         input_np = input.squeeze(0).permute(1, 2, 0).numpy()  # (H, W, C)
 
         # Apply padding
         if konria_071():
-            padded_input = np.pad(input_np, ((padding[0], padding[0]), (padding[1], padding[1]), (0, 0)), mode='constant', constant_values=0)
+            padded_input = np.pad(
+                input_np,
+                ((padding[0], padding[0]), (padding[1], padding[1]), (0, 0)),
+                mode="constant",
+                constant_values=0,
+            )
         else:
-            padded_input = np.pad(input_np, ((padding[0], padding[1]), (padding[2], padding[3]), (0, 0)), mode='constant', constant_values=0)
+            padded_input = np.pad(
+                input_np,
+                ((padding[0], padding[1]), (padding[2], padding[3]), (0, 0)),
+                mode="constant",
+                constant_values=0,
+            )
 
         # Extract patches manually with memory-efficient approach
         padded_h, padded_w = padded_input.shape[:2]
-        
+
         # Calculate total number of patches to estimate memory usage
-        total_patches = len(range(0, padded_h - window_size[0] + 1, stride[0])) * len(range(0, padded_w - window_size[1] + 1, stride[1]))
-        patch_memory_mb = (window_size[0] * window_size[1] * padded_input.shape[2] * 4) / (1024 * 1024)  # 4 bytes per float32
+        total_patches = len(range(0, padded_h - window_size[0] + 1, stride[0])) * len(
+            range(0, padded_w - window_size[1] + 1, stride[1])
+        )
+        patch_memory_mb = (
+            window_size[0] * window_size[1] * padded_input.shape[2] * 4
+        ) / (1024 * 1024)  # 4 bytes per float32
         total_memory_gb = (total_patches * patch_memory_mb) / 1024
-        
+
         # If estimated memory usage > 4GB, use memory-efficient extraction
         if total_memory_gb > 4.0:
-            print(f"Warning: Estimated memory usage {total_memory_gb:.1f}GB for {total_patches} patches. Using memory-efficient extraction.")
-            
+            print(
+                f"Warning: Estimated memory usage {total_memory_gb:.1f}GB for {total_patches} patches. Using memory-efficient extraction."
+            )
+
             # Create patches dictionary directly without loading all into memory
             patches = {}
             patch_idx = 0
             for y in range(0, padded_h - window_size[0] + 1, stride[0]):
                 for x in range(0, padded_w - window_size[1] + 1, stride[1]):
-                    patch = padded_input[y:y+window_size[0], x:x+window_size[1]]
+                    patch = padded_input[y : y + window_size[0], x : x + window_size[1]]
                     patches[patch_idx] = patch  # Store as (H, W, C)
                     patch_idx += 1
         else:
@@ -157,14 +172,16 @@ class Tiler:
             patches_list = []
             for y in range(0, padded_h - window_size[0] + 1, stride[0]):
                 for x in range(0, padded_w - window_size[1] + 1, stride[1]):
-                    patch = padded_input[y:y+window_size[0], x:x+window_size[1]]
+                    patch = padded_input[y : y + window_size[0], x : x + window_size[1]]
                     patches_list.append(patch)
 
-            patches_tensor = torch.from_numpy(np.stack(patches_list)).permute(0, 3, 1, 2)  # (N, C, H, W)
-            
+            patches_tensor = torch.from_numpy(np.stack(patches_list)).permute(
+                0, 3, 1, 2
+            )  # (N, C, H, W)
+
             # Convert patches to numpy array (N, H, W, C)
             patches_np = patches_tensor.permute(0, 2, 3, 1).numpy()
-            
+
             # arrange patches in a dictionary with the index of the patch as key
             patches = {i: patches_np[i] for i in range(patches_np.shape[0])}
 
@@ -193,11 +210,11 @@ class Tiler:
 
     def compute_tiles_by_grid(
         self,
-        input: Union[np.ndarray, torch.Tensor],
-        grid: List[int] = [1, 1],
+        input: np.ndarray | torch.Tensor,
+        grid: list[int] = [1, 1],
         overlap: int = 0,
-        origin: List[int] = [0, 0],
-    ) -> Tuple[Dict[int, np.ndarray], Dict[int, Tuple[int, int]]]:
+        origin: list[int] = [0, 0],
+    ) -> tuple[dict[int, np.ndarray], dict[int, tuple[int, int]]]:
         raise NotImplementedError(
             "compute_tiles_by_grid is not fully implemented yet (need to add padding and testing.)"
         )
@@ -234,7 +251,7 @@ class Tiler:
 
         return patches, origins
 
-    def compute_tiles_auto(self, input: Union[np.ndarray, torch.Tensor]):
+    def compute_tiles_auto(self, input: np.ndarray | torch.Tensor):
         raise NotImplementedError("compute_tiles_auto is not implemented yet")
 
 

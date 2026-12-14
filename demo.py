@@ -1,9 +1,10 @@
 import os
 import sys
-import yaml
-import deep_image_matching as dim
-
 from pathlib import Path
+
+import yaml
+
+import deep_image_matching as dim
 from deep_image_matching import logger, timer
 from deep_image_matching.utils.loftr_roma_to_multiview import LoftrRomaToMultiview
 
@@ -42,7 +43,13 @@ def run_matching(args):
     )
     timer.update("Export to COLMAP")
 
-    if matcher.matching in ["loftr", "se2loftr", "roma", "srif", "superpoint_lightglue_pair"]:
+    if matcher.matching in [
+        "loftr",
+        "se2loftr",
+        "roma",
+        "srif",
+        "superpoint_lightglue_pair",
+    ]:
         images = os.listdir(imgs_dir)
         image_format = Path(images[0]).suffix
         LoftrRomaToMultiview(

@@ -14,9 +14,9 @@ jobs:
         with:
           version: "latest"
       - name: Set up Python
-        run: uv python install 3.9
+        run: uv python install 3.12
       - name: Sync dependencies (optional - for validation)
-        run: uv sync --frozen
+        run: uv sync --frozen --python 3.12
       - name: Build a binary wheel and a source tarball
         run: uv build
       - name: Store the distribution packages

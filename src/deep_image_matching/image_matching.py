@@ -13,7 +13,6 @@ from functools import partial
 from multiprocessing import Pool
 from pathlib import Path
 from pprint import pprint
-from typing import List, Optional
 
 import cv2
 import exifread
@@ -69,8 +68,8 @@ def resize(path_to_img: str, new_width: int) -> np.ndarray:
 def find_matches_per_rotation(
     path_to_img0: str,
     path_to_img1: str,
-    rotations: List[int],
-    cv2_rot_params: List[Optional[int]],
+    rotations: list[int],
+    cv2_rot_params: list[int | None],
     SPextractor: SuperPointExtractor,
     LGmatcher: LightGlueMatcher,
     resize_size: int,
@@ -85,7 +84,7 @@ def find_matches_per_rotation(
     image1 = np.array(_image1)
     features["feat0"] = SPextractor._extract(image0)
     matchesXrotation = []
-    for rotation, cv2rotation in zip(rotations, cv2_rot_params):
+    for rotation, cv2rotation in zip(rotations, cv2_rot_params, strict=False):
         # rotation_matrix = cv2.getRotationMatrix2D((new_width / 2, new_height / 2), rotation, 1.0)
         # rotated_image = cv2.warpAffine(image, rotation_matrix, (new_width, new_height))
         if rotation != 0:
@@ -100,7 +99,7 @@ def find_matches_per_rotation(
             F, inlMask = geometric_verification(
                 features["feat0"]["keypoints"][matches[:, 0], :],
                 features["feat1"]["keypoints"][matches[:, 1], :],
-                GeometricVerification.PYDEGENSAC,
+                GeometricVerification.MAGSAC,
                 threshold=1,
                 confidence=0.9999,
                 max_iters=10000,
@@ -219,7 +218,7 @@ class ImageMatcher:
     default_conf_general = {
         "quality": Quality.MEDIUM,
         "tile_selection": TileSelection.NONE,
-        "geom_verification": GeometricVerification.PYDEGENSAC,
+        "geom_verification": GeometricVerification.MAGSAC,
         "output_dir": "output",
         "tile_size": [2048, 1365],
         "tile_overlap": 0,

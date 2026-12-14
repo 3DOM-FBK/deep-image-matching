@@ -10,7 +10,7 @@ The 'general' section contains general parameters for the processing (in additio
 - `tile_size`: size of the tiles defined as a Tuple (width, height) in pixel (default `(2400, 2000)`),
 - `tile_overlap`: the tiles can be overlapped by a certain amount of pixel to avoid features/matches detected close to the tile borders (default `10`),
 - `min_matches_per_tile`: the minimum number of matches per each tile. Below this number, the matches are rejected because they are considered not robust enough (default `10`),
-- `geom_verification`: defines the geometric verification method to be used. Available options are: `NONE` (no geometric verification), `PYDEGENSAC` (use pydegensac), `MAGSAC` (use opencv MAGSAC). (default `GeometricVerification.PYDEGENSAC`),
+- `geom_verification`: defines the geometric verification method to be used. Available options are: `NONE` (no geometric verification), `PYDEGENSAC` (use pydegensac, optional extra `degensac`; falls back to MAGSAC if not installed), `MAGSAC` (use opencv MAGSAC). (default `GeometricVerification.MAGSAC`),
 - `gv_threshold`: the threshold for the geometric verification (default `4`),
 - `gv_confidence`: the confidence for the geometric verification (default `0.99999`),
 - `min_inliers_per_pair`: the minimum number of inliers matches per image pair (default `15`),

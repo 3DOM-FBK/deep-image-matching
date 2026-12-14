@@ -1,7 +1,8 @@
-import yaml
+from pathlib import Path
+
 import numpy as np
 import torch
-from pathlib import Path
+import yaml
 
 from ..thirdparty.rdd.RDD import RDD
 from .extractor_base import ExtractorBase
@@ -15,7 +16,6 @@ class RDDSparseExtractor(ExtractorBase):
     required_inputs = []
     grayscale = False
     descriptor_size = 128
-    
 
     def __init__(self, config: dict):
         # Init the base class
@@ -23,13 +23,28 @@ class RDDSparseExtractor(ExtractorBase):
 
         # Load extractor
         cfg = self.config.get("extractor")
-        config_path = Path(__file__).parent.parent / 'thirdparty' / 'rdd' / 'configs' / 'default.yaml'
-        weights_path = Path(__file__).parent.parent / 'thirdparty' / 'rdd' / 'RDD' / 'weights' / 'RDD-v2.pth'
-        
-        with open(config_path, 'r') as f:
+        config_path = (
+            Path(__file__).parent.parent
+            / "thirdparty"
+            / "rdd"
+            / "configs"
+            / "default.yaml"
+        )
+        weights_path = (
+            Path(__file__).parent.parent
+            / "thirdparty"
+            / "rdd"
+            / "RDD"
+            / "weights"
+            / "RDD-v2.pth"
+        )
+
+        with open(config_path) as f:
             network_config = yaml.safe_load(f)
         self._extractor = RDD.build(config=network_config, weights=str(weights_path))
-        self.max_num_keypoints = cfg.get("max_num_keypoints", self._default_conf["max_num_keypoints"])
+        self.max_num_keypoints = cfg.get(
+            "max_num_keypoints", self._default_conf["max_num_keypoints"]
+        )
 
     @torch.no_grad()
     def _extract(self, image: np.ndarray) -> np.ndarray:
@@ -37,15 +52,15 @@ class RDDSparseExtractor(ExtractorBase):
 
         # Extract features using RDD's extract method
         feats_list = self._extractor.extract(image_)
-        
+
         # Get the first batch element (batch size is 1)
         feats = feats_list[0]
 
         # Convert tensors to numpy arrays
         feats = {k: v.cpu().numpy() for k, v in feats.items()}
 
-        feats["keypoints"] = feats["keypoints"][:self.max_num_keypoints, :]
-        feats["descriptors"] = feats["descriptors"][:self.max_num_keypoints, :]
+        feats["keypoints"] = feats["keypoints"][: self.max_num_keypoints, :]
+        feats["descriptors"] = feats["descriptors"][: self.max_num_keypoints, :]
 
         return feats
 

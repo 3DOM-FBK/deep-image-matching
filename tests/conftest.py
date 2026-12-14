@@ -1,10 +1,26 @@
 import gc
+import os
 import shutil
 import tempfile
 import time
 from pathlib import Path
 
 import pytest
+import torch
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip GPU tests without CUDA; with DIM_REQUIRE_GPU=1 (GPU runs) stop with an error instead."""
+    gpu_items = [item for item in items if "gpu" in item.keywords]
+    if not gpu_items or torch.cuda.is_available():
+        return
+    if os.environ.get("DIM_REQUIRE_GPU") == "1":
+        pytest.exit(
+            f"DIM_REQUIRE_GPU=1 but no CUDA GPU is available ({len(gpu_items)} GPU tests)",
+            returncode=1,
+        )
+    for item in gpu_items:
+        item.add_marker(pytest.mark.skip(reason="needs a CUDA GPU"))
 
 
 # # Create a temporary directory with the test images for each test

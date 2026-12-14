@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Tuple
 
 from .utils import Timer, setup_logger
 
@@ -76,7 +75,7 @@ class Quality(Enum):
 
 def get_size_by_quality(
     quality: Quality,
-    size: Tuple[int, int],  # usually (width, height)
+    size: tuple[int, int],  # usually (width, height)
 ):
     quality_size_map = {
         Quality.HIGHEST: 2,

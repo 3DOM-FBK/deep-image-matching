@@ -6,13 +6,22 @@ import cv2
 import kornia as K
 import numpy as np
 import torch
-from yacs.config import CfgNode as CN
 
 from ..constants import TileSelection, Timer
-from ..thirdparty.se2loftr.configs.loftr.outdoor import loftr_ds_e2_dense_8rot
-from ..thirdparty.se2loftr.src.loftr import LoFTR
 from ..utils.tiling import Tiler
 from .matcher_base import DetectorFreeMatcherBase, tile_selection
+
+try:
+    from yacs.config import CfgNode as CN
+
+    from ..thirdparty.se2loftr.configs.loftr.outdoor import loftr_ds_e2_dense_8rot
+    from ..thirdparty.se2loftr.src.loftr import LoFTR
+except ImportError as err:
+    raise ImportError(
+        "SE2-LoFTR needs the optional 'se2loftr' dependencies (deprecated, kept for "
+        "compatibility and to be removed in a future release): "
+        "pip install 'deep-image-matching[se2loftr]'"
+    ) from err
 
 logger = logging.getLogger("dim")
 
@@ -240,8 +249,8 @@ class SE2LOFTRMatcher(DetectorFreeMatcherBase):
             img1,
             method=method,
             quality=self._quality,
-            preselction_extractor=self._preselction_extractor,
-            preselction_matcher=self._preselction_matcher,
+            preselection_extractor=self._preselection_extractor,
+            preselection_matcher=self._preselection_matcher,
             tile_size=tile_size,
             tile_overlap=overlap,
             tile_preselection_size=self.tile_preselection_size,

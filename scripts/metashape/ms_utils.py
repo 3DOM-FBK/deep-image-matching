@@ -24,7 +24,6 @@ SOFTWARE.
 
 import logging
 from pathlib import Path
-from typing import List, Tuple, Union
 
 import Metashape
 import numpy as np
@@ -80,7 +79,7 @@ def create_new_project(
 
 def cameras_from_bundler(
     chunk: Metashape.Chunk,
-    fname: Union[str, Path],
+    fname: str | Path,
     image_list: str,
 ) -> None:
     if image_list:
@@ -122,8 +121,8 @@ def get_camera(chunk, label):
 
 
 def import_markers(
-    marker_image_file: Union[str, Path],
-    marker_world_file: Union[str, Path] = None,
+    marker_image_file: str | Path,
+    marker_world_file: str | Path = None,
     chunk: Metashape.Chunk = None,
 ) -> None:
     """Import markers from file. If no chunk is provided, the markers are added to the current chunk."""
@@ -199,8 +198,8 @@ def import_odm_gcp(filename: str, return_raw=False):
 
 
 def read_opencv_calibration(
-    path: Union[str, Path], verbose: bool = False
-) -> Tuple[float, float, np.ndarray, np.ndarray]:
+    path: str | Path, verbose: bool = False
+) -> tuple[float, float, np.ndarray, np.ndarray]:
     """
     Read camera internal orientation from file and return them.
 
@@ -257,7 +256,7 @@ def read_opencv_calibration(
     return w, h, K, dist
 
 
-def find_gcp_in_data(data, label, verbose=False) -> List[dict]:
+def find_gcp_in_data(data, label, verbose=False) -> list[dict]:
     """Helpers for collecting together all the projections of the same GCP. It is used by the function arrange_gcp"""
     markers = []
     for line in data:
@@ -271,7 +270,7 @@ def find_gcp_in_data(data, label, verbose=False) -> List[dict]:
     return markers
 
 
-def arrange_gcp(data: dict) -> List[dict]:
+def arrange_gcp(data: dict) -> list[dict]:
     """Reorganize gcp dictionary strcuture (as given by the function read_gcp_file), in a list of dictionaries, each structured hierarchically by GCP label.
     The output structure is the following:
         gcps (list)
@@ -475,7 +474,7 @@ def add_markers(
     projections: dict,
     label: str = None,
     enabled: bool = True,
-    accuracy: Union[float, np.ndarray] = None,
+    accuracy: float | np.ndarray = None,
 ) -> None:
     # Create Markers given its 3D object coordinates
     X = Metashape.Vector(X)
@@ -557,7 +556,7 @@ def read_sensor_from_file(
 
 
 def sensors_from_files(
-    sensor_list: List[str],
+    sensor_list: list[str],
     chunk: Metashape.Chunk = None,
 ) -> dict:
     """Create sensor dictionary from filenames.
@@ -671,7 +670,7 @@ def copy_sensor(
 def copy_camera_estimated_to_reference(
     chunk: Metashape.Chunk,
     copy_rotations: bool = False,
-    accuracy: List[float] = None,
+    accuracy: list[float] = None,
 ) -> None:
     # Get Chunk transformation matrix
     T = chunk.transform.matrix
@@ -697,7 +696,7 @@ def copy_camera_estimated_to_reference(
 
 
 def get_sensor_id_by_label(
-    sensors: List[Metashape.Sensor],
+    sensors: list[Metashape.Sensor],
     sensor_label: str,
 ) -> int:
     for s_id in sensors:

@@ -28,11 +28,11 @@ def parse_cli() -> dict:
         default=None,
     )
     parser.add_argument(
-         "-o",
-         "--outs",
-         type=str,
-         help="Output folder. If None, the output folder will be created inside the project folder.",
-         default=None,
+        "-o",
+        "--outs",
+        type=str,
+        help="Output folder. If None, the output folder will be created inside the project folder.",
+        default=None,
     )
     parser.add_argument(
         "-p",
@@ -61,7 +61,13 @@ def parse_cli() -> dict:
         "-t",
         "--tiling",
         type=str,
-        choices=["none", "preselection", "preselection_affine_transform", "grid", "exhaustive"],
+        choices=[
+            "none",
+            "preselection",
+            "preselection_affine_transform",
+            "grid",
+            "exhaustive",
+        ],
         default="none",
         help="Set the tiling strategy for the matching. Default is none.",
     )

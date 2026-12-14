@@ -1,7 +1,7 @@
 import logging
 import multiprocessing
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 import enlighten
 import pycolmap
@@ -31,12 +31,12 @@ def incremental_reconstruction(
     sfm_dir: Path,
     refine_intrinsics: bool = True,
     ignore_two_view_tracks: bool = True,
-    filter_min_tri_angle: Union[float, None] = None,
-    reconstruction_options: Optional[dict[str, Any]] = None,
+    filter_min_tri_angle: float | None = None,
+    reconstruction_options: dict[str, Any] | None = None,
     export_ply: bool = True,
     export_text: bool = False,
     export_bundler: bool = False,
-) -> Union[pycolmap.Reconstruction, None]:
+) -> pycolmap.Reconstruction | None:
     logger.info("Running 3D reconstruction...")
 
     if not database_path.exists():

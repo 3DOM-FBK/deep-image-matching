@@ -2,7 +2,6 @@ import logging
 from collections import defaultdict, namedtuple
 from itertools import combinations
 from pathlib import Path
-from typing import List, Tuple, Union
 
 import cv2
 import kornia as K
@@ -19,9 +18,7 @@ from .thirdparty.LightGlue.lightglue import LightGlue
 from .utils.geometric_verification import geometric_verification
 
 
-def pairs_from_sequential(
-    img_list: List[Union[str, Path]], overlap: int
-) -> List[tuple]:
+def pairs_from_sequential(img_list: list[str | Path], overlap: int) -> list[tuple]:
     pairs = []
     for i in range(len(img_list)):
         for k in range(overlap):
@@ -34,21 +31,21 @@ def pairs_from_sequential(
     return pairs
 
 
-def pairs_from_bruteforce(img_list: List[Union[str, Path]]) -> List[tuple]:
+def pairs_from_bruteforce(img_list: list[str | Path]) -> list[tuple]:
     return list(combinations(img_list, 2))
 
 
 def pairs_from_lowres(
-    img_list: List[Union[str, Path]],
+    img_list: list[str | Path],
     resize_max: int = 1000,
     min_matches: int = 20,
     max_keypoints: int = 1024,
     use_superpoint: bool = True,
     do_geometric_verification: bool = False,
-) -> List[tuple]:
+) -> list[tuple]:
     def read_tensor_image(
         path: Path, resize_to: int = 500, device="cuda"
-    ) -> Tuple[np.ndarray, float]:
+    ) -> tuple[np.ndarray, float]:
         device = (
             torch.device(device) if torch.cuda.is_available() else torch.device("cpu")
         )
@@ -236,9 +233,9 @@ def pairs_from_lowres(
 
 
 def pairs_from_covisibility(
-    model: Union[str, Path],
+    model: str | Path,
     num_matched: int = 10,
-) -> List[tuple]:
+) -> list[tuple]:
     """
     Generate image pairs based on covisibility information.
 
@@ -291,14 +288,14 @@ def pairs_from_covisibility(
 class PairsGenerator:
     def __init__(
         self,
-        img_paths: List[Path],
+        img_paths: list[Path],
         pair_file: Path,
         strategy: str,
-        retrieval_option: Union[str, None] = None,
+        retrieval_option: str | None = None,
         overlap: int = 1,
-        image_dir: Union[str, Path] = "",
-        output_dir: Union[str, Path] = "",
-        existing_colmap_model: Union[str, Path] = "",
+        image_dir: str | Path = "",
+        output_dir: str | Path = "",
+        existing_colmap_model: str | Path = "",
         **kwargs,
     ) -> None:
         self.img_paths = img_paths

@@ -1,0 +1,66 @@
+# deep-image-matching in Docker. Two services share the same image:
+#   dim      CPU
+#   dim-gpu  NVIDIA GPU (needs the NVIDIA driver and, on Linux, the NVIDIA Container
+#            Toolkit; on Windows, Docker Desktop with WSL2). On a machine without a GPU
+#            it fails to start: use `dim` there.
+# Below, replace dim-gpu with dim to run on the CPU.
+#
+# Build the image (once, and after changing pyproject.toml, uv.lock or the Dockerfile):
+#   docker compose build
+#
+# A) One-off container, removed when it exits (--rm):
+#   docker compose run --rm dim-gpu                      # interactive shell
+#   docker compose run --rm dim-gpu pytest               # run a command, then exit
+#   docker compose run --rm -T dim-gpu pytest            # same, without a terminal (ssh, scripts)
+#   docker compose run --rm dim-gpu python -m deep_image_matching --help
+#
+# B) Persistent container in the background (up -d), to come back to later:
+#   docker compose up -d dim-gpu                         # create and start it
+#   docker compose exec dim-gpu bash                     # open a shell in it (repeat as needed)
+#   docker compose exec dim-gpu pytest                   # run a command in it
+#   docker compose exec -d dim-gpu bash -c "pytest > /workspace/test.log 2>&1"   # long job, survives a disconnect
+#   docker compose ps                                    # state; `docker compose logs dim-gpu` for the output
+#   docker compose stop dim-gpu                          # stop it, keeping the container (`start` to resume)
+#   docker compose down                                  # remove it
+# After rebuilding the image, run `docker compose up -d dim-gpu` again to use the new one.
+
+x-dim: &dim
+  image: deep-image-matching
+  build:
+    context: .
+    # Without a value, an argument is passed only when it is set in .env or in the
+    # shell; otherwise the default in the Dockerfile applies.
+    args:
+      - UID
+      - GID
+      - SYNC_ARGS
+      - PYTHON_VERSION
+  working_dir: /workspace
+  stdin_open: true
+  tty: true
+  volumes:
+    # The repository: edits apply without rebuilding the image.
+    - .:/workspace
+    # Your datasets (images and results), at /data. The folder must exist.
+    - type: bind
+      source: ${DATA_DIR:-./data}
+      target: /data
+      bind:
+        create_host_path: false
+    # Model weights downloaded at the first use. A name is a Docker volume, a path
+    # a bind mount of that host folder.
+    - ${TORCH_CACHE:-torch-cache}:/home/app/.cache/torch
+
+services:
+  dim:
+    <<: *dim
+
+  dim-gpu:
+    <<: *dim
+    gpus: all
+    environment:
+      # Tests marked `gpu` fail instead of being skipped when the GPU is not visible.
+      DIM_REQUIRE_GPU: "1"
+
+volumes:
+  torch-cache:

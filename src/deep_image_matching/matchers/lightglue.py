@@ -22,8 +22,8 @@ def featuresDict2Lightglue(feats: dict, device: torch.device) -> dict:
     if "keypoints" not in feats or "descriptors" not in feats:
         raise KeyError("features must contain 'keypoints' and 'descriptors'")
 
-    kpts = feats["keypoints"]          # (N, 2)
-    desc = feats["descriptors"]        # (N, D) or (D, N)
+    kpts = feats["keypoints"]  # (N, 2)
+    desc = feats["descriptors"]  # (N, D) or (D, N)
 
     if kpts.ndim != 2 or kpts.shape[1] != 2:
         raise ValueError(f"Invalid keypoints shape: {kpts.shape}")

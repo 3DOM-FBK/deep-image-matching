@@ -4,7 +4,6 @@ from pathlib import Path
 
 import kornia as K
 import numpy as np
-import pydegensac
 import torch
 from kornia import feature as KF
 
@@ -131,6 +130,12 @@ class LOFTRMatcher(DetectorFreeMatcherBase):
                 mkpts0[i] = [x0, y0]
                 mkpts1[i] = [x1, y1]
 
+            try:
+                import pydegensac
+            except ImportError as err:
+                raise ImportError(
+                    "SRIF requires pydegensac: pip install 'deep-image-matching[degensac]'"
+                ) from err
             F, inlMask = pydegensac.findFundamentalMatrix(
                 mkpts0,
                 mkpts1,
@@ -198,8 +203,8 @@ class LOFTRMatcher(DetectorFreeMatcherBase):
             img1,
             method=method,
             quality=self._quality,
-            preselction_extractor=self._preselction_extractor,
-            preselction_matcher=self._preselction_matcher,
+            preselection_extractor=self._preselection_extractor,
+            preselection_matcher=self._preselection_matcher,
             tile_size=tile_size,
             tile_overlap=overlap,
             tile_preselection_size=self.tile_preselection_size,

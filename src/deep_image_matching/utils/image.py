@@ -1,7 +1,6 @@
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Union
 
 import cv2
 import exifread
@@ -19,7 +18,7 @@ PILImage.MAX_IMAGE_PIXELS = None
 
 
 def read_image(
-    path: Union[str, Path],
+    path: str | Path,
     color: bool = True,
 ) -> np.ndarray:
     """
@@ -84,7 +83,7 @@ class Image:
     DATETIME_FMT = "%Y:%m:%d %H:%M:%S"
     DATE_FORMATS = [DATETIME_FMT, DATE_FMT, TIME_FMT, f"{DATE_FMT} {TIME_FMT}"]
 
-    def __init__(self, path: Union[str, Path], id: int = None) -> None:
+    def __init__(self, path: str | Path, id: int = None) -> None:
         """
         __init__ Create Image object as a lazy loader for image data
 
@@ -99,13 +98,13 @@ class Image:
             raise ValueError(f"File {path} is not a valid image file")
 
         self._path: Path = path
-        self._id: Optional[int] = id
-        self._width: Optional[int] = None
-        self._height: Optional[int] = None
-        self._exif_data: Optional[dict] = None
-        self._date_time: Optional[datetime] = None
-        self._focal_length: Optional[float] = None
-        self._K: Optional[np.ndarray] = None
+        self._id: int | None = id
+        self._width: int | None = None
+        self._height: int | None = None
+        self._exif_data: dict | None = None
+        self._date_time: datetime | None = None
+        self._focal_length: float | None = None
+        self._K: np.ndarray | None = None
 
         try:
             self.read_exif()
@@ -122,7 +121,7 @@ class Image:
         return f"Image {self._path}"
 
     @property
-    def id(self) -> Optional[int]:
+    def id(self) -> int | None:
         """Returns the id of the image"""
         if self._id is None:
             logger.error(f"Image id not available for {self.name}. Set it first")
@@ -154,12 +153,12 @@ class Image:
         return self._path.suffix
 
     @property
-    def height(self) -> Optional[int]:
+    def height(self) -> int | None:
         """Returns the height of the image in pixels"""
         return self._height
 
     @property
-    def width(self) -> Optional[int]:
+    def width(self) -> int | None:
         """Returns the width of the image in pixels"""
         return self._width
 
@@ -169,7 +168,7 @@ class Image:
         return (self._width, self._height)
 
     @property
-    def exif(self) -> Optional[dict]:
+    def exif(self) -> dict | None:
         """Returns the exif of the image"""
         if self._exif_data is None:
             logger.error(f"No exif data available for {self.name}.")
@@ -177,7 +176,7 @@ class Image:
         return self._exif_data
 
     @property
-    def date(self) -> Optional[str]:
+    def date(self) -> str | None:
         """Returns the date and time of the image in a string format."""
         if self._date_time is None:
             logger.error(f"No exif data available for {self.name}.")
@@ -185,7 +184,7 @@ class Image:
         return self._date_time.strftime(self.DATE_FMT)
 
     @property
-    def time(self) -> Optional[str]:
+    def time(self) -> str | None:
         """time Returns the time of the image from exif as a string"""
         if self._date_time is None:
             logger.error(f"No exif data available for {self.name}.")
@@ -193,7 +192,7 @@ class Image:
         return self._date_time.strftime(self.TIME_FMT)
 
     @property
-    def datetime(self) -> Optional[datetime]:
+    def datetime(self) -> datetime | None:
         """Returns the date and time of the image as datetime object."""
         if self._date_time is None:
             logger.error(f"No exif data available for {self.name}.")
@@ -201,7 +200,7 @@ class Image:
         return self._date_time
 
     @property
-    def timestamp(self) -> Optional[str]:
+    def timestamp(self) -> str | None:
         """Returns the date and time of the image in a string format."""
         if self._date_time is None:
             logger.error(f"No exif data available for {self.name}.")
@@ -209,7 +208,7 @@ class Image:
         return self._date_time.strftime(self.DATETIME_FMT)
 
     @property
-    def focal_length(self) -> Optional[float]:
+    def focal_length(self) -> float | None:
         """Returns the focal length of the image in mm."""
         if self._focal_length is None:
             logger.error(f"Focal length not available in exif data for {self.name}.")
@@ -217,7 +216,7 @@ class Image:
         return self._focal_length
 
     @property
-    def K(self) -> Optional[np.ndarray]:
+    def K(self) -> np.ndarray | None:
         """Returns the camera intrinsics matrix K from exif data."""
         if self._K is None:
             logger.error(f"Camera intrinsics not available for {self.name}.")
@@ -309,7 +308,7 @@ class Image:
         # Try to get camera intrinsics from exif data
         self._K = self.get_intrinsics_from_exif()
 
-    def get_intrinsics_from_exif(self) -> Optional[np.ndarray]:
+    def get_intrinsics_from_exif(self) -> np.ndarray | None:
         """Constructs the camera intrinsics from exif tag.
 
         Equation: focal_px=max(w_px,h_px)*focal_mm / ccdw_mm

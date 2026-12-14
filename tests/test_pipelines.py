@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-import torch
 import yaml
 
 import deep_image_matching as dim
@@ -210,6 +209,25 @@ def test_tiling_grid(data_dir, config_file_tiling):
     config_file_tiling.unlink()
 
 
+def test_loftr_tiling(data_dir, config_file_tiling):
+    prm = {
+        "dir": data_dir,
+        "pipeline": "loftr",
+        "strategy": "sequential",
+        "overlap": 1,
+        "tiling": "preselection",
+        "config_file": config_file_tiling,
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()
+
+
 def test_tiling_exhaustive(data_dir, config_file_tiling):
     prm = {
         "dir": data_dir,
@@ -316,9 +334,8 @@ def test_keynet(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_dedode_nn(data_dir):
-    if not torch.cuda.is_available():
-        pytest.skip("DeDoDe is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "dedode+kornia_matcher",
@@ -353,9 +370,8 @@ def test_loftr(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_roma(data_dir):
-    if not torch.cuda.is_available():
-        pytest.skip("ROMA is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "roma",
@@ -372,9 +388,8 @@ def test_roma(data_dir):
     assert match_path.exists()
 
 
+@pytest.mark.gpu
 def test_roma_tiling(data_dir, config_file_tiling):
-    if not torch.cuda.is_available():
-        pytest.skip("ROMA is not available without CUDA GPU.")
     prm = {
         "dir": data_dir,
         "pipeline": "roma",
@@ -393,5 +408,75 @@ def test_roma_tiling(data_dir, config_file_tiling):
     config_file_tiling.unlink()
 
 
+def test_se2loftr_without_extra_raises_clear_error():
+    import importlib.util
+
+    from deep_image_matching import matchers
+    from deep_image_matching.matchers.matcher_base import matcher_loader
+
+    if importlib.util.find_spec("e2cnn") and importlib.util.find_spec("yacs"):
+        pytest.skip("the se2loftr extra is installed")
+    with pytest.raises(ImportError, match="se2loftr"):
+        matcher_loader(matchers, "se2loftr")
+
+
+@pytest.mark.gpu
+def test_se2loftr(data_dir):
+    pytest.importorskip("e2cnn", reason="needs the se2loftr extra")
+    prm = {
+        "dir": data_dir,
+        "pipeline": "se2loftr",
+        "strategy": "sequential",
+        "overlap": 1,
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()
+
+
 if __name__ == "__main__":
     pytest.main([f"{__file__}"])
+
+
+# Test rotation-invariant SuperPoint+LightGlue pair matcher
+def test_rotate_keypoints_roundtrip() -> None:
+    import numpy as np
+
+    from deep_image_matching.matchers.superpoint_lightglue_pair import (
+        rotate_image_90,
+        rotate_keypoints_90,
+        rotate_keypoints_back,
+    )
+
+    shape = (6, 10)  # (H, W)
+    img = np.zeros(shape, dtype=np.uint8)
+    kpt = np.array([[7.0, 2.0]], dtype=np.float32)  # (x, y)
+    img[2, 7] = 1
+    for k in range(1, 4):
+        rot_img = rotate_image_90(img, k)
+        rot_kpt = rotate_keypoints_90(kpt, shape, k)
+        x, y = rot_kpt[0].astype(int)
+        assert rot_img[y, x] == 1  # keypoint follows the pixel
+        np.testing.assert_allclose(rotate_keypoints_back(rot_kpt, shape, k), kpt)
+
+
+def test_sp_lg_pair_bruteforce(data_dir) -> None:
+    prm = {
+        "dir": data_dir,
+        "pipeline": "superpoint+lightglue_pair",
+        "strategy": "bruteforce",
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+        "force_cpu": True,
+    }
+    config = dim.Config(prm)
+    matcher = dim.ImageMatcher(config)
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()

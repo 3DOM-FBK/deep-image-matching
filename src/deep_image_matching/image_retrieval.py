@@ -26,7 +26,7 @@ def ImageRetrieval(imgs_dir, outs_dir, retrieval_option, sfm_pairs):
         quit()
 
     img_pairs = []
-    with open(outs_dir / "retrieval_pairs.txt", "r") as f:
+    with open(outs_dir / "retrieval_pairs.txt") as f:
         for line in f:
             im1, im2 = line.strip().split(" ", 1)
             img_pairs.append((im1, im2))

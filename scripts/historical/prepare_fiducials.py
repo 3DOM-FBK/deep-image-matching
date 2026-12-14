@@ -58,7 +58,9 @@ def parse_observations(path: Path) -> list[tuple[str, int, float, float, float, 
     return records
 
 
-def write_fiducials(output_path: Path, records: list[tuple[str, int, float, float, float, float]]) -> None:
+def write_fiducials(
+    output_path: Path, records: list[tuple[str, int, float, float, float, float]]
+) -> None:
     """Write the filtered fiducials to the requested format."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as handle:
@@ -66,7 +68,7 @@ def write_fiducials(output_path: Path, records: list[tuple[str, int, float, floa
         for image_name, fiducial_id, x_px, y_px, x_mm, y_mm in records:
             if not 1 <= fiducial_id <= 4:
                 continue
-            handle.write(f"{image_name}," f"{fiducial_id},{x_px},{y_px},{x_mm},{y_mm}\n")
+            handle.write(f"{image_name},{fiducial_id},{x_px},{y_px},{x_mm},{y_mm}\n")
 
 
 def _is_image_allowed(image_name: str, allowed_images: set[str]) -> bool:
@@ -85,8 +87,12 @@ def _is_image_allowed(image_name: str, allowed_images: set[str]) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare fiducials from observation rows")
-    parser.add_argument("allowed_images", help="Path to a text file listing allowed image names")
+    parser = argparse.ArgumentParser(
+        description="Prepare fiducials from observation rows"
+    )
+    parser.add_argument(
+        "allowed_images", help="Path to a text file listing allowed image names"
+    )
     parser.add_argument("observations", help="Path to the observations CSV-like file")
     parser.add_argument("output", help="Path to the output fiducials file")
     args = parser.parse_args()

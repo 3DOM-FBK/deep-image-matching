@@ -2,18 +2,18 @@ import inspect
 import logging
 from abc import ABCMeta, abstractmethod
 from pathlib import Path
-from typing import Optional, Tuple, TypedDict, Union
+from typing import TypedDict
 
 import cv2
 import h5py
 import numpy as np
+import rasterio
 import torch
 
 from ..config import Config
 from ..constants import Quality, TileSelection, get_size_by_quality
 from ..utils.image import Image, resize_image
 from ..utils.tiling import Tiler
-import rasterio
 
 logger = logging.getLogger("dim")
 
@@ -21,9 +21,9 @@ logger = logging.getLogger("dim")
 class FeaturesDict(TypedDict):
     keypoints: np.ndarray
     descriptors: np.ndarray
-    scores: Optional[np.ndarray]
-    lafs: Optional[np.ndarray]
-    tile_idx: Optional[np.ndarray]
+    scores: np.ndarray | None
+    lafs: np.ndarray | None
+    tile_idx: np.ndarray | None
 
 
 def extractor_loader(root, model):
@@ -164,7 +164,7 @@ class ExtractorBase(metaclass=ABCMeta):
             self._device = torch.device("cpu")
         logger.debug(f"Running inference on device {self._device}")
 
-    def extract(self, img: Union[Image, Path, str]) -> np.ndarray:
+    def extract(self, img: Image | Path | str) -> np.ndarray:
         """
         Extract features from an image. This is the main method of the feature extractor.
 
@@ -302,7 +302,7 @@ class ExtractorBase(metaclass=ABCMeta):
         descriptors_list = []
         scores_list = []
         tile_idx_list = []
-        
+
         total_tiles = len(tiles)
         logger.debug(f"  - Processing {total_tiles} tiles for feature extraction")
 
@@ -369,7 +369,9 @@ class ExtractorBase(metaclass=ABCMeta):
         else:
             # No features found
             kpts_full = np.array([], dtype=np.float32).reshape(0, 2)
-            descriptors_full = np.array([], dtype=np.float32).reshape(self.descriptor_size, 0)
+            descriptors_full = np.array([], dtype=np.float32).reshape(
+                self.descriptor_size, 0
+            )
             tile_idx_full = np.array([], dtype=np.float32)
             scores_full = None
 
@@ -396,7 +398,7 @@ class ExtractorBase(metaclass=ABCMeta):
 
     def _resize_image(
         self, quality: Quality, image: np.ndarray, interp: str = "cv2_area"
-    ) -> Tuple[np.ndarray]:
+    ) -> tuple[np.ndarray]:
         """
         Resize images based on the specified quality.
 
@@ -418,7 +420,7 @@ class ExtractorBase(metaclass=ABCMeta):
 
     def _resize_features(
         self, quality: Quality, features: FeaturesDict
-    ) -> Tuple[FeaturesDict]:
+    ) -> tuple[FeaturesDict]:
         """
         Resize features based on the specified quality.
 

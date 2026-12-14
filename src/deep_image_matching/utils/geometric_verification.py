@@ -1,6 +1,5 @@
 import importlib
 import logging
-from typing import Tuple, Union
 
 import cv2
 import numpy as np
@@ -8,6 +7,12 @@ import numpy as np
 from ..constants import GeometricVerification
 
 logger = logging.getLogger("dim")
+
+PYDEGENSAC_MISSING_MSG = (
+    "pydegensac is not installed: using MAGSAC (OpenCV) for geometric verification. "
+    "Install the optional extra to use it: pip install 'deep-image-matching[degensac]'."
+)
+_pydegensac_warned = False
 
 pydegesac_default_params = {
     "laf_consistensy_coef": -1.0,
@@ -45,13 +50,13 @@ def log_error(err: Exception, method: str, fallback: bool = False) -> None:
 def geometric_verification(
     kpts0: np.ndarray = None,
     kpts1: np.ndarray = None,
-    method: Union[str, int, GeometricVerification] = "pydegensac",
+    method: str | int | GeometricVerification = "magsac",
     threshold: float = 1,
     confidence: float = 0.9999,
     max_iters: int = 10000,
     quiet: bool = False,
     **kwargs,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Computes the fundamental matrix and inliers between the two images using geometric verification.
 
@@ -105,12 +110,13 @@ def geometric_verification(
         try:
             pydegensac = importlib.import_module("pydegensac")
         except ImportError:
-            logger.warning(
-                "Pydegensac not available. Using RANSAC (OpenCV) for geometric verification."
-            )
-            fallback = True
+            global _pydegensac_warned
+            if not _pydegensac_warned:
+                logger.warning(PYDEGENSAC_MISSING_MSG)
+                _pydegensac_warned = True
+            method = GeometricVerification.MAGSAC
 
-    if method == GeometricVerification.PYDEGENSAC and not fallback:
+    if method == GeometricVerification.PYDEGENSAC:
         try:
             params = {**pydegesac_default_params, **kwargs}
             F, inlMask = pydegensac.findFundamentalMatrix(

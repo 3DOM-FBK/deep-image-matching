@@ -1,4 +1,4 @@
-target-version = "py39" # Set the target version for linting and formatting
+target-version = "py311" # lowest supported Python (requires-python >=3.11)
 exclude = [
     ".bzr",
     ".direnv",
@@ -81,6 +81,3 @@ docstring-code-format = true
 # enabled.
 docstring-code-line-length = "dynamic"
 
-# Configure pyupgrade to maintain Python 3.9 compatibility
-# The [lint.pyupgrade] section is not supported in ruff.toml and has been removed.
-# Set target-version and other options in the main section if supported by your ruff version.
