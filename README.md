@@ -41,6 +41,7 @@ Key features:
 | SuperPoint      | 2018 | [link](https://arxiv.org/abs/1712.07629) | [link](https://github.com/magicleap/SuperPointPretrainedNetwork) | supported |
 | SuperPoint-open | 2018 | [link](https://arxiv.org/abs/1712.07629) | [link](https://github.com/rpautrat/SuperPoint) | open-source (MIT) SuperPoint |
 | SIFT            | 2004 | [link](https://docs.opencv.org/4.x/da/df5/tutorial_py_sift_intro.html) | [link](https://www.cs.ubc.ca/~lsigal/425_2024W1/ijcv04.pdf) | from OpenCV |
+| ORB             | 2011 | [link](https://ieeexplore.ieee.org/document/6126544) | [link](https://docs.opencv.org/4.x/d1/d89/tutorial_py_orb.html) | from OpenCV |
 
 
 ### Supported Matchers
@@ -54,7 +55,7 @@ Key features:
 | SRIF | - | - | - | rotation-invariant, runs the SRIF executable; needs the `degensac` extra |
 | Nearest Neighbor | - | - | - | from Kornia |
 
-Older pipelines (SuperGlue, LoFTR, ORB, KeyNet+HardNet) still work but are deprecated and may be removed in a future release.
+Older pipelines (SuperGlue, LoFTR, KeyNet+HardNet) still work but are deprecated and may be removed in a future release.
 
 ### Supported SfM software
 
