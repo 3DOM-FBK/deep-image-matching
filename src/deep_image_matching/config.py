@@ -39,6 +39,7 @@ cli_options_defaults = {
     "graph": True,
     "openmvg": None,
     "camera_options": None,
+    "gpu": None,
 }
 
 # General configuration for the matching process.
@@ -210,6 +211,16 @@ confs = {
             "filter_threshold": 0.1,  # match threshold
         },
     },
+    "aliked+kornia_matcher": {
+        "extractor": {
+            "name": "aliked",
+            "model_name": "aliked-n16rot",
+            "max_num_keypoints": 4000,
+            "detection_threshold": 0.2,
+            "nms_radius": 3,
+        },
+        "matcher": {"name": "kornia_matcher", "match_mode": "smnn", "th": 0.95},
+    },
     "rdd_sparse+lightglue": {
         "extractor": {
             "name": "rdd_sparse",
@@ -260,6 +271,25 @@ confs = {
             "name": "srif",
             "pretrained": "outdoor",
         },  ################################################### togliere outdoor
+    },
+    "superpoint+lightglue_pair": {
+        "extractor": {"name": "no_extractor"},
+        "matcher": {
+            "name": "superpoint_lightglue_pair",
+            "sp_cfg": {
+                "nms_radius": 5,
+                "max_keypoints": 4000,
+                "keypoint_threshold": 0.005,
+            },
+            "lg_cfg": {
+                "features": "superpoint",
+                "n_layers": 9,
+                "depth_confidence": 0.9,
+                "width_confidence": 0.95,
+                "filter_threshold": 0.3,
+                "flash": True,
+            },
+        },
     },
     "keynetaffnethardnet+kornia_matcher": {
         "extractor": {
@@ -322,6 +352,7 @@ opt_zoo = {
         "kornia_matcher",
         "roma",
         "lighterglue",
+        "superpoint_lightglue_pair",
     ],
     "retrieval": ["netvlad", "openibl", "cosplace", "dir"],
     "matching_strategy": [
@@ -663,6 +694,7 @@ class Config:
             "skip_reconstruction": args["skip_reconstruction"],
             "openmvg_conf": args["openmvg"],
             "camera_options": args["camera_options"],
+            "gpu": args["gpu"],
         }
 
         return cfg

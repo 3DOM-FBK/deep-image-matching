@@ -42,7 +42,7 @@ def run_matching(args):
     )
     timer.update("Export to COLMAP")
 
-    if matcher.matching in ["loftr", "se2loftr", "roma", "srif"]:
+    if matcher.matching in ["loftr", "se2loftr", "roma", "srif", "superpoint_lightglue_pair"]:
         images = os.listdir(imgs_dir)
         image_format = Path(images[0]).suffix
         LoftrRomaToMultiview(
@@ -133,6 +133,7 @@ if __name__ == "__main__":
             "skip_reconstruction": False,
             "graph": True,
             "verbose": True,
+            "gpu": None,
         }
 
     run_matching(args)
