@@ -21,7 +21,6 @@ import logging
 import os
 import warnings
 from pathlib import Path
-from typing import Union
 
 import h5py
 import numpy as np
@@ -46,7 +45,7 @@ def export_to_colmap(
     feature_path: Path,
     match_path: Path,
     database_path: str = "database.db",
-    camera_config_path: Union[Path, None] = None,
+    camera_config_path: Path | None = None,
 ) -> None:
     """
     Exports image features and matches to a COLMAP database.
@@ -117,7 +116,7 @@ def create_camera(
     db: COLMAPDatabase,
     image_path: Path,
     camera_model: str,
-    param_arr: Union[np.ndarray, None] = None,
+    param_arr: np.ndarray | None = None,
 ):
     image = Image.open(image_path)
     width, height = image.size
@@ -199,7 +198,7 @@ def add_keypoints(
     db: COLMAPDatabase,
     h5_path: Path,
     image_path: Path,
-    camera_options: Union[dict, None] = None,
+    camera_options: dict | None = None,
 ) -> dict:
     """
     Adds keypoints from an HDF5 file to a COLMAP database.

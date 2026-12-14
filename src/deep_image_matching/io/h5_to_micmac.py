@@ -6,7 +6,6 @@ import shutil
 import subprocess
 from itertools import permutations
 from pathlib import Path
-from typing import Tuple
 
 import cv2
 import h5py
@@ -35,7 +34,7 @@ def execute(cmd, cwd=None):
         raise subprocess.CalledProcessError(return_code, cmd)
 
 
-def read_Homol_matches(file: Path) -> Tuple[np.ndarray, np.ndarray]:
+def read_Homol_matches(file: Path) -> tuple[np.ndarray, np.ndarray]:
     x0y0 = []
     x1y1 = []
     with open(file) as f:
@@ -56,7 +55,7 @@ def read_Homol_matches(file: Path) -> Tuple[np.ndarray, np.ndarray]:
 
 def get_matches(
     feature_path: Path, match_path: Path, key0: str, key1: str
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Retrieve the matches between two images based on the given keys.
 
@@ -172,7 +171,9 @@ def export_tie_points(
 
     def write_matches(file, x0y0, x1y1):
         with open(file, "w") as f:
-            for x0, y0, x1, y1 in zip(x0y0[:, 0], x0y0[:, 1], x1y1[:, 0], x1y1[:, 1]):
+            for x0, y0, x1, y1 in zip(
+                x0y0[:, 0], x0y0[:, 1], x1y1[:, 0], x1y1[:, 1], strict=False
+            ):
                 f.write(f"{x0:6f} {y0:6f} {x1:6f} {y1:6f} 1.000000\n")
 
     feature_path = Path(feature_path)

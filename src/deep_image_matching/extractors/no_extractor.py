@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from typing import Union
 
 import h5py
 import numpy as np
@@ -18,7 +17,7 @@ class NoExtractor(ExtractorBase):
     def __init__(self, config: dict):
         super().__init__(config)
 
-    def extract(self, img: Union[Image, Path, str]) -> np.ndarray:
+    def extract(self, img: Image | Path | str) -> np.ndarray:
         """
         Extract features from an image. This is the main method of the feature extractor.
 

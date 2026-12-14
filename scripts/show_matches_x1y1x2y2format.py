@@ -77,7 +77,7 @@ def Lines(img1_path, img2_path, matches_path, max_matches) -> None:
     ax.scatter(dst_pts[:, 0], dst_pts[:, 1], c="red", cmap="hsv", s=1)
 
     c = 0
-    for (x1, y1), (x2, y2) in zip(src_pts, dst_pts):
+    for (x1, y1), (x2, y2) in zip(src_pts, dst_pts, strict=False):
         ax.plot([x1, x2], [y1, y2], "g-", linewidth=0.5)
         # print(x1, y1, x2, y2)
         c += 1

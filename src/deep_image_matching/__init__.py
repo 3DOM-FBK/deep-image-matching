@@ -9,7 +9,9 @@ from time import time
 # The version is defined only in pyproject.toml (bump it with `uv version --bump`)
 try:
     __version__ = _package_version("deep-image-matching")
-except PackageNotFoundError:  # not installed (e.g., PYTHONPATH): read it from the source tree
+except (
+    PackageNotFoundError
+):  # not installed (e.g., PYTHONPATH): read it from the source tree
     try:
         import tomllib
 

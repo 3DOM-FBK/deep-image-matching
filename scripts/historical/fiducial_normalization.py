@@ -35,7 +35,9 @@ def parse_fiducials(fiducials_path: str | Path) -> list[dict[str, float | str | 
             if not values or values[0].startswith("#"):
                 continue
             if len(values) != 6:
-                raise ValueError(f"Expected 6 values per fiducial entry, got {len(values)}: {row}")
+                raise ValueError(
+                    f"Expected 6 values per fiducial entry, got {len(values)}: {row}"
+                )
 
             image_name, fiducial_id, x_px, y_px, x_mm, y_mm = values
             records.append(
@@ -109,7 +111,9 @@ def compute_square_corners(points: dict[int, np.ndarray]) -> np.ndarray:
     return _order_corners_for_output(corners)
 
 
-def compute_output_size(dist_p1_p3_mm: float, dist_p2_p4_mm: float, scale: float = 1.0) -> tuple[int, int]:
+def compute_output_size(
+    dist_p1_p3_mm: float, dist_p2_p4_mm: float, scale: float = 1.0
+) -> tuple[int, int]:
     """Compute output width/height in pixels from the measured fiducial distances."""
     width_px = max(1, int(round((dist_p2_p4_mm / scanner_resolution) * scale)))
     height_px = max(1, int(round((dist_p1_p3_mm / scanner_resolution) * scale)))
@@ -176,7 +180,9 @@ def warp_image_with_homography(
     h = compute_homography(src_points, dst_points)
     height, width = output_shape
     image_bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-    warped_bgr = cv2.warpPerspective(image_bgr, h, (width, height), flags=cv2.INTER_LINEAR)
+    warped_bgr = cv2.warpPerspective(
+        image_bgr, h, (width, height), flags=cv2.INTER_LINEAR
+    )
     return cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2RGB)
 
 
@@ -230,13 +236,17 @@ def visualize_fiducials(
                 continue
 
             midpoints_px = {
-                int(record["fiducial_id"]): np.array([float(record["x_px"]), float(record["y_px"])])
+                int(record["fiducial_id"]): np.array(
+                    [float(record["x_px"]), float(record["y_px"])]
+                )
                 for record in image_records
                 if int(record["fiducial_id"]) in {1, 2, 3, 4}
             }
 
             midpoints_mm = {
-                int(record["fiducial_id"]): np.array([float(record["x_mm"]), float(record["y_mm"])])
+                int(record["fiducial_id"]): np.array(
+                    [float(record["x_mm"]), float(record["y_mm"])]
+                )
                 for record in image_records
                 if int(record["fiducial_id"]) in {1, 2, 3, 4}
             }
@@ -262,13 +272,22 @@ def visualize_fiducials(
             ax.axis("off")
 
             record_points = {
-                int(record["fiducial_id"]): np.array([float(record["x_px"]), float(record["y_px"])])
+                int(record["fiducial_id"]): np.array(
+                    [float(record["x_px"]), float(record["y_px"])]
+                )
                 for record in image_records
                 if int(record["fiducial_id"]) in {1, 2, 3, 4}
             }
             for fiducial_id, point in record_points.items():
                 ax.scatter(point[0], point[1], color="red", s=5, marker="o")
-                ax.text(point[0] + 2, point[1] + 2, str(fiducial_id), color="red", fontsize=7, weight="bold")
+                ax.text(
+                    point[0] + 2,
+                    point[1] + 2,
+                    str(fiducial_id),
+                    color="red",
+                    fontsize=7,
+                    weight="bold",
+                )
 
             corners = compute_square_corners(midpoints_px)
             square_edges = np.array(
@@ -282,12 +301,24 @@ def visualize_fiducials(
             )
             for edge in square_edges:
                 ax.plot(edge[:, 0], edge[:, 1], color="lime", linewidth=0.5)
-            ax.plot([record_points[1][0], record_points[3][0]], [record_points[1][1], record_points[3][1]], color="red", linewidth=0.5)
-            ax.plot([record_points[2][0], record_points[4][0]], [record_points[2][1], record_points[4][1]], color="red", linewidth=0.5)
+            ax.plot(
+                [record_points[1][0], record_points[3][0]],
+                [record_points[1][1], record_points[3][1]],
+                color="red",
+                linewidth=0.5,
+            )
+            ax.plot(
+                [record_points[2][0], record_points[4][0]],
+                [record_points[2][1], record_points[4][1]],
+                color="red",
+                linewidth=0.5,
+            )
             ax.scatter(corners[:, 0], corners[:, 1], color="lime", s=5, marker="x")
 
             width_px, height_px = compute_output_size(dist_p1_p3_mm, dist_p2_p4_mm)
-            src_points, dst_points = compute_homography_points(midpoints_px, (width_px, height_px), method)
+            src_points, dst_points = compute_homography_points(
+                midpoints_px, (width_px, height_px), method
+            )
             rectified = warp_image_with_homography(
                 image.astype(np.uint8),
                 src_points,

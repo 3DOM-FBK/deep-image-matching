@@ -1,11 +1,11 @@
-import os
 import argparse
+import os
 from pathlib import Path
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('-i', '--images_txt', type=Path, required=True)
-    parser.add_argument('-o', '--output_dir', type=Path, required=True)
+    parser.add_argument("-i", "--images_txt", type=Path, required=True)
+    parser.add_argument("-o", "--output_dir", type=Path, required=True)
     args = parser.parse_args()
 
     input_file = args.images_txt
@@ -15,7 +15,7 @@ if __name__ == "__main__":
         print(f"Output directory {args.output_dir} already exists. Exiting.")
         quit()
 
-    with open(input_file, 'r') as f, open(output_file, 'w') as out_f:
+    with open(input_file) as f, open(output_file, "w") as out_f:
         lines = f.readlines()
         c = 0
         for line in lines:

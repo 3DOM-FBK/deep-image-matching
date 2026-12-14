@@ -4,9 +4,9 @@ import argparse
 import logging
 import sys
 from io import StringIO
-from pathlib import Path
 from itertools import permutations
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any
 
 import h5py
 import numpy as np
@@ -18,22 +18,30 @@ try:
     import pandas as pd
     from scipy.spatial import cKDTree
 except ImportError:
-    print("Error: This exporter requires 'pandas' and 'scipy'. "
-          "Please install them via pip: pip install pandas scipy")
+    print(
+        "Error: This exporter requires 'pandas' and 'scipy'. "
+        "Please install them via pip: pip install pandas scipy"
+    )
     sys.exit(1)
 
-from ..utils.image import read_image, IMAGE_EXT
+from ..utils.image import IMAGE_EXT, read_image
 
 logger = logging.getLogger("dim")
 
-def export_to_bundler(image_dir: Path, feat_h5: Path,
-                      match_h5: Path, output_pth: Path,
-                      px_tolerance: int = 1,
-                      use_descriptors: bool = False,
-                      descriptor_threshold: float = 0.8,
-                      max_merge_iters: int = 10,
-                      s_min: int = 1, s_max: int = 50,
-                      camera_config_path: Optional[Path] = None) -> None:
+
+def export_to_bundler(
+    image_dir: Path,
+    feat_h5: Path,
+    match_h5: Path,
+    output_pth: Path,
+    px_tolerance: int = 1,
+    use_descriptors: bool = False,
+    descriptor_threshold: float = 0.8,
+    max_merge_iters: int = 10,
+    s_min: int = 1,
+    s_max: int = 50,
+    camera_config_path: Path | None = None,
+) -> None:
     """
     Exports H5 features and matches to a Bundler .out file
     """
@@ -56,10 +64,9 @@ def export_to_bundler(image_dir: Path, feat_h5: Path,
     out_dir.mkdir(exist_ok=True, parents=True)
 
     # Extract tie points, confidence, AND descriptors from h5 files
-    image_ids, tp_dict, conf_dict, desc_dict = _extract_dicts_from_h5(image_dir,
-                                                                      feature_path,
-                                                                      match_path,
-                                                                      use_descriptors)
+    image_ids, tp_dict, conf_dict, desc_dict = _extract_dicts_from_h5(
+        image_dir, feature_path, match_path, use_descriptors
+    )
 
     # Find all images on disk and get their paths and shapes
     logger.info(f"Reading image dimensions from {image_dir}...")
@@ -96,7 +103,9 @@ def export_to_bundler(image_dir: Path, feat_h5: Path,
         # Generate the list of camera parameters aligned with h5_image_ids
         camera_data = _parse_camera_config(h5_image_ids, dict_image_shapes, cam_config)
     elif camera_config_path:
-        logger.warning(f"Camera config path provided but does not exist: {camera_config_path}")
+        logger.warning(
+            f"Camera config path provided but does not exist: {camera_config_path}"
+        )
 
     # Filter all dicts to only include images found on disk
     valid_tp_dict = {}
@@ -109,8 +118,10 @@ def export_to_bundler(image_dir: Path, feat_h5: Path,
             if desc_dict:
                 valid_desc_dict[(i0, i1)] = desc_dict[(i0, i1)]
 
-    logger.info(f"Filtered {len(tp_dict)} pairs down to {len(valid_tp_dict)} valid pairs "
-                f"with images on disk.")
+    logger.info(
+        f"Filtered {len(tp_dict)} pairs down to {len(valid_tp_dict)} valid pairs "
+        f"with images on disk."
+    )
 
     if not valid_tp_dict:
         logger.error("No valid tie points found. Aborting.")
@@ -133,19 +144,24 @@ def export_to_bundler(image_dir: Path, feat_h5: Path,
         s_min=s_min,
         s_max=s_max,
         max_merge_iters=max_merge_iters,
-        drop_orphans=True
+        drop_orphans=True,
     )
 
     # Export bundler file using the new, optimized exporter
     total_cameras = len(dict_image_shapes)
-    _export_bundler(bundler_df, camera_data=camera_data,
-                    bundler_pth=output_pth,
-                    total_cameras=total_cameras)
+    _export_bundler(
+        bundler_df,
+        camera_data=camera_data,
+        bundler_pth=output_pth,
+        total_cameras=total_cameras,
+    )
 
 
-def _parse_camera_config(image_ids: list[str],
-                         image_shapes: dict[str, tuple[int, int]],
-                         config: dict[str, Any]) -> list[dict[str, Any]]:
+def _parse_camera_config(
+    image_ids: list[str],
+    image_shapes: dict[str, tuple[int, int]],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """
     Parses the YAML camera config and maps parameters to the sorted list of images.
     Returns a list of camera dicts in the exact order of image_ids.
@@ -201,21 +217,22 @@ def _parse_camera_config(image_ids: list[str],
             if len(intr) > 4:
                 k2 = float(intr[4])
 
-        camera_data_list.append({
-            "focal_length": focal,
-            "k1": k1,
-            "k2": k2,
-            "rotation_matrix": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
-            "translation_vector": [0.0, 0.0, 0.0]
-        })
+        camera_data_list.append(
+            {
+                "focal_length": focal,
+                "k1": k1,
+                "k2": k2,
+                "rotation_matrix": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                "translation_vector": [0.0, 0.0, 0.0],
+            }
+        )
 
     return camera_data_list
 
 
-def _extract_dicts_from_h5(image_dir: Path,
-                           feature_path: Path,
-                           match_path: Path,
-                           use_descriptors: bool) -> tuple:
+def _extract_dicts_from_h5(
+    image_dir: Path, feature_path: Path, match_path: Path, use_descriptors: bool
+) -> tuple:
     """
     Extracts tie points (tp_dict), confidences (conf_dict),
     descriptors (desc_dict), and image IDs from H5 files.
@@ -243,12 +260,14 @@ def _extract_dicts_from_h5(image_dir: Path,
             # Descriptors
             if use_descriptors:
                 try:
-                    descr0 = np.array(f[i0]["descriptors"]) # (N0, D)
-                    descr1 = np.array(f[i1]["descriptors"]) # (N1, D)
+                    descr0 = np.array(f[i0]["descriptors"])  # (N0, D)
+                    descr1 = np.array(f[i1]["descriptors"])  # (N1, D)
                     descriptors_found = True
                 except KeyError:
-                    if descriptors_found: # Warn if descriptors are inconsistent
-                        logger.warning(f"Missing descriptors for {i0} or {i1}, but not for others.")
+                    if descriptors_found:  # Warn if descriptors are inconsistent
+                        logger.warning(
+                            f"Missing descriptors for {i0} or {i1}, but not for others."
+                        )
                     descriptors_found = False
                     descr0, descr1 = None, None
 
@@ -283,9 +302,9 @@ def _extract_dicts_from_h5(image_dir: Path,
             # Matched Descriptors
             if use_descriptors:
                 if descriptors_found and descr0 is not None and descr1 is not None:
-                    d0 = descr0[idx0] # (N, D)
-                    d1 = descr1[idx1] # (N, D)
-                    desc_dict[(i0, i1)] = np.hstack([d0, d1]) # (N, D*2)
+                    d0 = descr0[idx0]  # (N, D)
+                    d1 = descr1[idx1]  # (N, D)
+                    desc_dict[(i0, i1)] = np.hstack([d0, d1])  # (N, D*2)
 
     if use_descriptors and not descriptors_found:
         logger.warning("No descriptors found in H5 file. Merging by proximity only.")
@@ -293,18 +312,21 @@ def _extract_dicts_from_h5(image_dir: Path,
 
     return image_ids, tp_dict, conf_dict, desc_dict
 
-def _build_bundler(tp_dict: dict,
-                  conf_dict: dict,
-                  dict_images: dict,
-                  dict_image_shapes: dict,
-                  desc_dict: dict | None = None,
-                  px_tolerance: float = 10.0,
-                  use_descriptors: bool = False,
-                  descriptor_threshold: float = 0.80,
-                  s_min: int = 1,
-                  s_max: int = 50,
-                  max_merge_iters: int = 10,
-                  drop_orphans: bool = True) -> pd.DataFrame:
+
+def _build_bundler(
+    tp_dict: dict,
+    conf_dict: dict,
+    dict_images: dict,
+    dict_image_shapes: dict,
+    desc_dict: dict | None = None,
+    px_tolerance: float = 10.0,
+    use_descriptors: bool = False,
+    descriptor_threshold: float = 0.80,
+    s_min: int = 1,
+    s_max: int = 50,
+    max_merge_iters: int = 10,
+    drop_orphans: bool = True,
+) -> pd.DataFrame:
     """
     Build Bundler structure using descriptor similarity for track merging.
     """
@@ -314,73 +336,84 @@ def _build_bundler(tp_dict: dict,
 
     if use_descriptors:
         logger.info("Building Bundler structure with descriptor-based merging...")
-        logger.info(f"Parameters: px_tolerance={px_tolerance}, "
-                    f"descriptor_threshold={descriptor_threshold}")
+        logger.info(
+            f"Parameters: px_tolerance={px_tolerance}, "
+            f"descriptor_threshold={descriptor_threshold}"
+        )
     else:
         logger.info("Building Bundler structure (proximity-only merging)...")
         logger.info(f"Parameters: px_tolerance={px_tolerance}")
 
     # Create initial arrays from pairwise matches
-    x_arr, y_arr, img_idx_arr, conf_arr, track_arr, color_arr, desc_arr, image_ids = \
-        _create_arrays(tp_dict, conf_dict, desc_dict, dict_images,
-                       s_min, s_max)
+    x_arr, y_arr, img_idx_arr, conf_arr, track_arr, color_arr, desc_arr, image_ids = (
+        _create_arrays(tp_dict, conf_dict, desc_dict, dict_images, s_min, s_max)
+    )
 
-    logger.info(f"Created {len(x_arr)} initial observations from "
-                f"{len(tp_dict)} image pairs")
+    logger.info(
+        f"Created {len(x_arr)} initial observations from {len(tp_dict)} image pairs"
+    )
 
     # Build DataFrame
     df_data = {
-        'x': x_arr,
-        'y': y_arr,
-        'image_idx': img_idx_arr.astype(np.int32),
-        'confidence': conf_arr,
-        'track_idx': track_arr.astype(np.int64),
-        'color': color_arr,
+        "x": x_arr,
+        "y": y_arr,
+        "image_idx": img_idx_arr.astype(np.int32),
+        "confidence": conf_arr,
+        "track_idx": track_arr.astype(np.int64),
+        "color": color_arr,
     }
 
     if desc_arr is not None:
-        df_data['descriptor'] = list(desc_arr)  # Store as list of arrays
+        df_data["descriptor"] = list(desc_arr)  # Store as list of arrays
 
     # convert to dataframe
     df = pd.DataFrame(df_data)
 
     # Validate: each raw track must appear exactly twice (pairwise matches)
-    raw_counts = df['track_idx'].value_counts()
+    raw_counts = df["track_idx"].value_counts()
     if not (raw_counts == 2).all():
         bad = raw_counts[raw_counts != 2]
-        raise ValueError(f"Pre-merge invariant failed: some track_ids don't "
-                         f"appear exactly twice: {bad.to_dict()}")
+        raise ValueError(
+            f"Pre-merge invariant failed: some track_ids don't "
+            f"appear exactly twice: {bad.to_dict()}"
+        )
 
     # Iterative merging
-    df = _merge_tracks(df, dict_image_shapes, image_ids,
-                                        px_tolerance,
-                                        use_descriptors,
-                                        descriptor_threshold,
-                                        max_merge_iters)
+    df = _merge_tracks(
+        df,
+        dict_image_shapes,
+        image_ids,
+        px_tolerance,
+        use_descriptors,
+        descriptor_threshold,
+        max_merge_iters,
+    )
 
     # Final validation and cleanup
-    df = _finalize_bundler(df, image_ids, dict_image_shapes,
-                           drop_orphans)
+    df = _finalize_bundler(df, image_ids, dict_image_shapes, drop_orphans)
 
-
-    num_tracks = df['track_idx'].nunique()
+    num_tracks = df["track_idx"].nunique()
     num_images = len(dict_image_shapes.keys())
-    num_images_with_tracks = df['image_idx'].nunique()
-    logger.info(f"Final bundler: {len(df)} observations in "
-                f"{num_tracks} tracks across "
-                f"{num_images_with_tracks} images")
+    num_images_with_tracks = df["image_idx"].nunique()
+    logger.info(
+        f"Final bundler: {len(df)} observations in "
+        f"{num_tracks} tracks across "
+        f"{num_images_with_tracks} images"
+    )
     if num_images != num_images_with_tracks:
         logger.warning(f"{num_images - num_images_with_tracks} images have no tracks")
 
     return df
 
 
-def _create_arrays(tp_dict: dict,
-                   conf_dict: dict,
-                   desc_dict: dict | None,
-                   dict_images: dict,
-                   s_min: int,
-                   s_max: int) -> tuple:
+def _create_arrays(
+    tp_dict: dict,
+    conf_dict: dict,
+    desc_dict: dict | None,
+    dict_images: dict,
+    s_min: int,
+    s_max: int,
+) -> tuple:
     """
     Create arrays from dictionaries including descriptors.
 
@@ -438,12 +471,22 @@ def _create_arrays(tp_dict: dict,
         pts2 = tps[:, 2:]
 
         # Load pixel colors
-        colors1 = np.array(_load_pixel_values(dict_images[img1_id],
-                                            pts1[:, 0].astype(int).tolist(),
-                                            pts1[:, 1].astype(int).tolist()), dtype=np.uint8)
-        colors2 = np.array(_load_pixel_values(dict_images[img2_id],
-                                            pts2[:, 0].astype(int).tolist(),
-                                            pts2[:, 1].astype(int).tolist()), dtype=np.uint8)
+        colors1 = np.array(
+            _load_pixel_values(
+                dict_images[img1_id],
+                pts1[:, 0].astype(int).tolist(),
+                pts1[:, 1].astype(int).tolist(),
+            ),
+            dtype=np.uint8,
+        )
+        colors2 = np.array(
+            _load_pixel_values(
+                dict_images[img2_id],
+                pts2[:, 0].astype(int).tolist(),
+                pts2[:, 1].astype(int).tolist(),
+            ),
+            dtype=np.uint8,
+        )
 
         # Compute confidence sizes
         conf_clipped = np.clip(conf, 0, 1)
@@ -479,14 +522,21 @@ def _create_arrays(tp_dict: dict,
         # Increment track counter
         track_counter += n
 
-    return (x_arr, y_arr, img_idx_arr, conf_arr,
-            track_arr, color_arr, desc_arr, image_ids)
+    return (
+        x_arr,
+        y_arr,
+        img_idx_arr,
+        conf_arr,
+        track_arr,
+        color_arr,
+        desc_arr,
+        image_ids,
+    )
 
 
-def _load_pixel_values(img: np.ndarray,
-                       x: int | list[int],
-                       y: int | list[int]
-                       ) -> float | list[float] | list[list[float]]:
+def _load_pixel_values(
+    img: np.ndarray, x: int | list[int], y: int | list[int]
+) -> float | list[float] | list[list[float]]:
     """
     Load pixel value(s) from a NumPy image array.
     Uses vectorized NumPy indexing for speed.
@@ -514,13 +564,15 @@ def _load_pixel_values(img: np.ndarray,
     return result
 
 
-def _merge_tracks(df: pd.DataFrame,
-                 dict_image_shapes: dict,
-                 image_ids: list,
-                 px_tolerance: float,
-                 use_descriptors: bool,
-                 descriptor_threshold: float,
-                 max_merge_iters: int) -> pd.DataFrame:
+def _merge_tracks(
+    df: pd.DataFrame,
+    dict_image_shapes: dict,
+    image_ids: list,
+    px_tolerance: float,
+    use_descriptors: bool,
+    descriptor_threshold: float,
+    max_merge_iters: int,
+) -> pd.DataFrame:
     """
     Iteratively merge tracks within each image using descriptor similarity.
     """
@@ -531,25 +583,28 @@ def _merge_tracks(df: pd.DataFrame,
 
     # Check if descriptors are available to use
     if use_descriptors:
-        logger.info(f"Starting iterative track merging (max {max_merge_iters} iterations) with descriptors")
+        logger.info(
+            f"Starting iterative track merging (max {max_merge_iters} iterations) with descriptors"
+        )
     else:
-        logger.info(f"Starting iterative track merging (max {max_merge_iters} iterations) by proximity only")
+        logger.info(
+            f"Starting iterative track merging (max {max_merge_iters} iterations) by proximity only"
+        )
 
     desc_full = None
     if use_descriptors:
         # Convert descriptor column to numpy array for easier manipulation
-        desc_full = np.vstack(df['descriptor'].values)
+        desc_full = np.vstack(df["descriptor"].values)
 
     for it in range(max_merge_iters):
         mappings_accum = []
         merge_count = 0
 
         # Process each image separately
-        for image_idx in tqdm(df['image_idx'].unique(),
-                              desc=f"Merge iteration {it + 1}",
-                              unit="image"):
-
-            mask = df['image_idx'] == image_idx
+        for image_idx in tqdm(
+            df["image_idx"].unique(), desc=f"Merge iteration {it + 1}", unit="image"
+        ):
+            mask = df["image_idx"] == image_idx
             idx_in_df = df.index[mask].to_numpy()
 
             if len(idx_in_df) < 2:
@@ -559,7 +614,7 @@ def _merge_tracks(df: pd.DataFrame,
             w, h = dict_image_shapes[image_ids[image_idx]]
 
             # Get subset data
-            coords = df.loc[idx_in_df, ['x', 'y']].to_numpy()
+            coords = df.loc[idx_in_df, ["x", "y"]].to_numpy()
             coords_n = coords / float(max(w, h))
             tol_n = _norm_tol(w, h, px_tolerance)
 
@@ -591,23 +646,23 @@ def _merge_tracks(df: pd.DataFrame,
             valid_pairs = np.array(valid_pairs)
 
             # Get current values
-            x_vals = df.loc[idx_in_df, 'x'].to_numpy()
-            y_vals = df.loc[idx_in_df, 'y'].to_numpy()
-            color_vals = df.loc[idx_in_df, 'color'].to_numpy()
-            track_vals = df.loc[idx_in_df, 'track_idx'].to_numpy()
+            x_vals = df.loc[idx_in_df, "x"].to_numpy()
+            y_vals = df.loc[idx_in_df, "y"].to_numpy()
+            color_vals = df.loc[idx_in_df, "color"].to_numpy()
+            track_vals = df.loc[idx_in_df, "track_idx"].to_numpy()
 
             # Merge points and descriptors
-            x_new, y_new, color_new, track_new, desc_new, mapping = \
+            x_new, y_new, color_new, track_new, desc_new, mapping = (
                 _merge_points_with_descriptors(
-                    valid_pairs, x_vals, y_vals, color_vals,
-                    track_vals, desc_subset
+                    valid_pairs, x_vals, y_vals, color_vals, track_vals, desc_subset
                 )
+            )
 
             # Update DataFrame
-            df.loc[idx_in_df, 'x'] = x_new
-            df.loc[idx_in_df, 'y'] = y_new
-            df.loc[idx_in_df, 'color'] = color_new
-            df.loc[idx_in_df, 'track_idx'] = track_new
+            df.loc[idx_in_df, "x"] = x_new
+            df.loc[idx_in_df, "y"] = y_new
+            df.loc[idx_in_df, "color"] = color_new
+            df.loc[idx_in_df, "track_idx"] = track_new
 
             if use_descriptors:
                 # Update descriptors in full array
@@ -625,32 +680,35 @@ def _merge_tracks(df: pd.DataFrame,
 
         # Resolve transitive mappings globally
         mapping_dict = _resolve_mapping_chains(mappings_accum)
-        mapped = df['track_idx'].map(mapping_dict)
-        df['track_idx'] = np.where(mapped.notna(), mapped,
-                                   df['track_idx']).astype(np.int64)
+        mapped = df["track_idx"].map(mapping_dict)
+        df["track_idx"] = np.where(mapped.notna(), mapped, df["track_idx"]).astype(
+            np.int64
+        )
 
         # Drop duplicate observations of same (image, track)
         before_len = len(df)
-        df = df.drop_duplicates(subset=['image_idx', 'track_idx']).copy()
+        df = df.drop_duplicates(subset=["image_idx", "track_idx"]).copy()
 
         # Also filter descriptor array to match
         if len(df) < before_len and use_descriptors:
             # We need to re-align desc_full with the new df
-            desc_full = np.vstack(df['descriptor'].values)
+            desc_full = np.vstack(df["descriptor"].values)
 
     # Reconstruct descriptor column at the end
     if use_descriptors:
-        df['descriptor'] = list(desc_full)
+        df["descriptor"] = list(desc_full)
 
     return df
 
 
-def _merge_points_with_descriptors(pairs_array: np.ndarray,
-                                  x_arr: np.ndarray,
-                                  y_arr: np.ndarray,
-                                  color_arr: np.ndarray,
-                                  track_idx_arr: np.ndarray,
-                                  desc_arr: np.ndarray | None) -> tuple:
+def _merge_points_with_descriptors(
+    pairs_array: np.ndarray,
+    x_arr: np.ndarray,
+    y_arr: np.ndarray,
+    color_arr: np.ndarray,
+    track_idx_arr: np.ndarray,
+    desc_arr: np.ndarray | None,
+) -> tuple:
     """
     Merge points and their descriptors.
     Returns updated arrays and mapping information.
@@ -698,7 +756,7 @@ def _merge_points_with_descriptors(pairs_array: np.ndarray,
             if norm > 1e-8:
                 avg_desc = avg_desc / norm
             else:
-                avg_desc = np.zeros_like(avg_desc) # Handle zero-norm case
+                avg_desc = np.zeros_like(avg_desc)  # Handle zero-norm case
 
             # Update descriptors
             desc_arr[i] = desc_arr[j] = avg_desc
@@ -713,63 +771,64 @@ def _merge_points_with_descriptors(pairs_array: np.ndarray,
 
     # Create mapping array
     if len(max_mappings_list) > 0:
-        mapping_data = np.column_stack([
-            np.array(max_mappings_list, dtype=np.int64),
-            np.array(min_mappings_list, dtype=np.int64)
-        ])
+        mapping_data = np.column_stack(
+            [
+                np.array(max_mappings_list, dtype=np.int64),
+                np.array(min_mappings_list, dtype=np.int64),
+            ]
+        )
     else:
         mapping_data = np.empty((0, 2), dtype=np.int64)
 
     return x_arr, y_arr, color_arr, track_idx_arr, desc_arr, mapping_data
 
 
-def _finalize_bundler(df: pd.DataFrame,
-                      image_ids: list,
-                      dict_image_shapes: dict,
-                      drop_orphans: bool) -> pd.DataFrame:
+def _finalize_bundler(
+    df: pd.DataFrame, image_ids: list, dict_image_shapes: dict, drop_orphans: bool
+) -> pd.DataFrame:
     """
     Final validation and formatting of bundler structure.
     """
 
     # Check each track appears in >= 2 images
-    track_img_counts = df.groupby('track_idx')['image_idx'].nunique()
+    track_img_counts = df.groupby("track_idx")["image_idx"].nunique()
 
     if drop_orphans:
         orphans = track_img_counts[track_img_counts < 2].index
         if len(orphans) > 0:
             logger.warning(f"Dropping {len(orphans)} orphan tracks (<2 images)")
-            df = df[~df['track_idx'].isin(orphans)].copy()
+            df = df[~df["track_idx"].isin(orphans)].copy()
     else:
         if (track_img_counts < 2).any():
-            raise ValueError("Post-merge invariant failed: some tracks "
-                             "appear in < 2 images")
+            raise ValueError(
+                "Post-merge invariant failed: some tracks appear in < 2 images"
+            )
 
     # Reindex tracks sequentially
-    unique_tracks = sorted(df['track_idx'].unique())
+    unique_tracks = sorted(df["track_idx"].unique())
     trk_remap = {old: new for new, old in enumerate(unique_tracks)}
-    df['track_idx'] = df['track_idx'].map(trk_remap).astype(np.int64)
+    df["track_idx"] = df["track_idx"].map(trk_remap).astype(np.int64)
 
     # Per-image feature indices (required by Bundler)
-    df = df.sort_values(['image_idx', 'track_idx']).reset_index(drop=True)
-    df['feature_idx'] = (
-        df.groupby('image_idx')
-        .cumcount()
-        .astype(np.int64)
-    )
+    df = df.sort_values(["image_idx", "track_idx"]).reset_index(drop=True)
+    df["feature_idx"] = df.groupby("image_idx").cumcount().astype(np.int64)
 
     # Add image dimensions and Bundler-centered coordinates
-    df['image_dims_x'] = df['image_idx'].map(
-        lambda i: dict_image_shapes[image_ids[i]][0])
-    df['image_dims_y'] = df['image_idx'].map(
-        lambda i: dict_image_shapes[image_ids[i]][1])
-    df['bundler_x'] = df['x'] - df['image_dims_x'] / 2.0
-    df['bundler_y'] = df['image_dims_y'] / 2.0 - df['y']
+    df["image_dims_x"] = df["image_idx"].map(
+        lambda i: dict_image_shapes[image_ids[i]][0]
+    )
+    df["image_dims_y"] = df["image_idx"].map(
+        lambda i: dict_image_shapes[image_ids[i]][1]
+    )
+    df["bundler_x"] = df["x"] - df["image_dims_x"] / 2.0
+    df["bundler_y"] = df["image_dims_y"] / 2.0 - df["y"]
 
     # Drop descriptor column (if it exists)
-    if 'descriptor' in df.columns:
-        df = df.drop(columns=['descriptor'])
+    if "descriptor" in df.columns:
+        df = df.drop(columns=["descriptor"])
 
     return df
+
 
 def _cosine_similarity(vec1: np.ndarray, vec2: np.ndarray) -> float:
     """
@@ -814,15 +873,15 @@ def _resolve_mapping_chains(mappings: list) -> dict:
 
     # Resolve all mappings to their roots
     resolved = {}
-    for old in parent.keys():
+    for old in parent:
         resolved[old] = find_root(old)
 
     return resolved
 
-def _export_bundler(df: pd.DataFrame,
-                    camera_data,
-                    bundler_pth: Path,
-                    total_cameras: int) -> None:
+
+def _export_bundler(
+    df: pd.DataFrame, camera_data, bundler_pth: Path, total_cameras: int
+) -> None:
     """
     Exports the track DataFrame to a 'bundler.out' file.
 
@@ -859,20 +918,28 @@ def _export_bundler(df: pd.DataFrame,
 
     if camera_data is None or len(camera_data) != num_cameras:
         if camera_data is not None:
-            logger.warning(f"Camera data length mismatch ({len(camera_data)} != {num_cameras})."
-                           " Reverting to dummy data.")
+            logger.warning(
+                f"Camera data length mismatch ({len(camera_data)} != {num_cameras})."
+                " Reverting to dummy data."
+            )
 
-        camera_data_list = [{
-            "focal_length": 1.0,
-            "k1": 0.0, "k2": 0.0,
-            "rotation_matrix": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
-            "translation_vector": [0.0, 0.0, 0.0]
-        } for _ in range(num_cameras)]
+        camera_data_list = [
+            {
+                "focal_length": 1.0,
+                "k1": 0.0,
+                "k2": 0.0,
+                "rotation_matrix": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+                "translation_vector": [0.0, 0.0, 0.0],
+            }
+            for _ in range(num_cameras)
+        ]
     else:
         logger.info("Using provided a priori camera data for bundler export.")
         camera_data_list = camera_data
 
-    logger.info(f"Writing {num_cameras} cameras and {num_tracks} tracks to {bundler_pth}...")
+    logger.info(
+        f"Writing {num_cameras} cameras and {num_tracks} tracks to {bundler_pth}..."
+    )
 
     # Writing Bundler File
     with open(bundler_pth, "w") as f:
@@ -882,7 +949,7 @@ def _export_bundler(df: pd.DataFrame,
 
         # Camera block
         for cam in camera_data_list:
-            f.write(f'{cam["focal_length"]} {cam["k1"]} {cam["k2"]}\n')
+            f.write(f"{cam['focal_length']} {cam['k1']} {cam['k2']}\n")
             f.write(" ".join(map(str, cam["rotation_matrix"][0:3])) + "\n")
             f.write(" ".join(map(str, cam["rotation_matrix"][3:6])) + "\n")
             f.write(" ".join(map(str, cam["rotation_matrix"][6:9])) + "\n")
@@ -896,22 +963,27 @@ def _export_bundler(df: pd.DataFrame,
         pbar.set_postfix_str("Aggregating stats...")
         track_stats = df_grouped.agg(
             avg_color=("color", "mean"),
-            count=("image_idx", "size")  # 'size' is fast
+            count=("image_idx", "size"),  # 'size' is fast
         )
         track_stats["avg_color"] = track_stats["avg_color"].round().astype(int)
         pbar.update(1)
 
         # Vectorize observation string formatting
         pbar.set_postfix_str("Formatting obs strings...")
-        df_str = pd.DataFrame({
-            "track_idx": df["track_idx"],
-            "obs_part": (
-                    df["image_idx"].astype(int).astype(str) + " " +
-                    df["feature_idx"].astype(int).astype(str) + " " +
-                    df["bundler_x"].astype(str) + " " +
-                    df["bundler_y"].astype(str)
-            )
-        })
+        df_str = pd.DataFrame(
+            {
+                "track_idx": df["track_idx"],
+                "obs_part": (
+                    df["image_idx"].astype(int).astype(str)
+                    + " "
+                    + df["feature_idx"].astype(int).astype(str)
+                    + " "
+                    + df["bundler_x"].astype(str)
+                    + " "
+                    + df["bundler_y"].astype(str)
+                ),
+            }
+        )
         pbar.update(1)
 
         # Aggregate strings by track
@@ -930,7 +1002,11 @@ def _export_bundler(df: pd.DataFrame,
         buffer = StringIO()
         lines = [
             f"0.0 0.0 0.0\n{row.avg_color} {row.avg_color} {row.avg_color}\n{row.count} {row.obs_line}\n"  # noqa
-            for row in tqdm(summary_df.itertuples(), total=len(summary_df), desc="Write bundler file")
+            for row in tqdm(
+                summary_df.itertuples(),
+                total=len(summary_df),
+                desc="Write bundler file",
+            )
         ]
         buffer.write("".join(lines))
 
@@ -971,11 +1047,7 @@ def main():
         help="Output path for the Bundler file.",
     )
     parser.add_argument(
-        "-x",
-        "--img_ext",
-        type=str,
-        default=IMAGE_EXT,
-        help="Image extension."
+        "-x", "--img_ext", type=str, default=IMAGE_EXT, help="Image extension."
     )
     parser.add_argument(
         "-px",
@@ -987,7 +1059,7 @@ def main():
     )
     parser.add_argument(
         "-d",
-        '--use_descriptors',
+        "--use_descriptors",
         type=bool,
         required=False,
         default=False,
@@ -995,7 +1067,7 @@ def main():
     )
     parser.add_argument(
         "-dt",
-        '--descriptor_threshold',
+        "--descriptor_threshold",
         type=float,
         required=False,
         default=0.80,
@@ -1003,7 +1075,7 @@ def main():
     )
     parser.add_argument(
         "-mmi",
-        '--max_merge_iters',
+        "--max_merge_iters",
         type=int,
         required=False,
         default=10,
@@ -1062,15 +1134,24 @@ def main():
         raise FileNotFoundError(f"Matches file {matches_h5} does not exist")
 
     # Configure basic logging for command-line use
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    )
 
     # Call the export
-    export_to_bundler(image_dir, features_h5, matches_h5, out_pth,
-                      px_tolerance,
-                      use_descriptors, descriptor_threshold,
-                      max_merge_iters,
-                      s_min, s_max,
-                      camera_config_path)
+    export_to_bundler(
+        image_dir,
+        features_h5,
+        matches_h5,
+        out_pth,
+        px_tolerance,
+        use_descriptors,
+        descriptor_threshold,
+        max_merge_iters,
+        s_min,
+        s_max,
+        camera_config_path,
+    )
 
 
 if __name__ == "__main__":
@@ -1079,7 +1160,7 @@ if __name__ == "__main__":
     # Configure basic logging for testing
     logging.basicConfig(level=logging.INFO)
 
-    project_path = Path("your/test/project/path") # CHANGE THIS
+    project_path = Path("your/test/project/path")  # CHANGE THIS
     img_dir = project_path / "images"
     features_h5 = project_path / "features.h5"
     matches_h5 = project_path / "matches.h5"
@@ -1087,8 +1168,9 @@ if __name__ == "__main__":
 
     # Example call
     try:
-        export_to_bundler(img_dir, features_h5, matches_h5, out_pth,
-                          px_tolerance=1, s_min=1, s_max=50)
+        export_to_bundler(
+            img_dir, features_h5, matches_h5, out_pth, px_tolerance=1, s_min=1, s_max=50
+        )
         print("Done.")
     except FileNotFoundError as e:
         print(f"Test run failed. {e}. Please update the test paths in __main__.")

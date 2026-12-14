@@ -1,7 +1,6 @@
 import logging
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict
 
 import h5py
 import numpy as np
@@ -30,7 +29,7 @@ def parse_retrieval(path):
 
 def create_db_from_model(
     reconstruction: pycolmap.Reconstruction, database_path: Path
-) -> Dict[str, int]:
+) -> dict[str, int]:
     """
     Creates a COLMAP database from a PyCOLMAP reconstruction (it deletes an existing database if found at the specified path). The function
     populates the database with camera parameters and image information, but does not add 2D and 3D points.
@@ -115,7 +114,7 @@ def get_matches(matches_h5: Path, name0: str, name1) -> np.ndarray:
 
 
 def import_keypoints(
-    features_h5: Path, image_ids: Dict[str, int], database_path: Path
+    features_h5: Path, image_ids: dict[str, int], database_path: Path
 ) -> None:
     """
     Imports keypoints from an HDF5 file into a COLMAP database.
@@ -135,7 +134,7 @@ def import_keypoints(
 
 def import_matches(
     matches_h5: Path,
-    image_ids: Dict[str, int],
+    image_ids: dict[str, int],
     database_path: Path,
     pair_file: Path,
     add_two_view_geometry: bool = False,
@@ -165,7 +164,7 @@ def import_matches(
 
 
 def import_verifed_matches(
-    image_ids: Dict[str, int],
+    image_ids: dict[str, int],
     reference: pycolmap.Reconstruction,
     database_path: Path,
     features_path: Path,

@@ -1,10 +1,6 @@
-import torch
-import yaml
 import numpy as np
 import torch
-from pathlib import Path
 
-from ..thirdparty.liftfeat.models.liftfeat_wrapper import MODEL_PATH, LiftFeat
 from .extractor_base import ExtractorBase
 
 
@@ -17,7 +13,6 @@ class XfeatExtractor(ExtractorBase):
     required_inputs = []
     grayscale = False
     descriptor_size = 128
-    
 
     def __init__(self, config: dict):
         # Init the base class
@@ -25,16 +20,24 @@ class XfeatExtractor(ExtractorBase):
 
         # Load extractor
         cfg = self.config.get("extractor")
-        detct_threshold = cfg.get("detect_threshold", self._default_conf["detect_threshold"])
+        detct_threshold = cfg.get(
+            "detect_threshold", self._default_conf["detect_threshold"]
+        )
 
-        self._extractor = torch.hub.load('verlab/accelerated_features', 'XFeat', pretrained = True, top_k = self._default_conf["max_num_keypoints"])
-        self.max_num_keypoints = cfg.get("max_num_keypoints", self._default_conf["max_num_keypoints"])
-
+        self._extractor = torch.hub.load(
+            "verlab/accelerated_features",
+            "XFeat",
+            pretrained=True,
+            top_k=self._default_conf["max_num_keypoints"],
+        )
+        self.max_num_keypoints = cfg.get(
+            "max_num_keypoints", self._default_conf["max_num_keypoints"]
+        )
 
     @torch.no_grad()
     def _extract(self, image: np.ndarray) -> np.ndarray:
         # Extract features using LiftFeat's extract method (expects numpy array)
-        feats = self._extractor.detectAndCompute(image, top_k = self.max_num_keypoints)[0]
+        feats = self._extractor.detectAndCompute(image, top_k=self.max_num_keypoints)[0]
 
         # Convert tensors to numpy arrays
         feats = {k: v.cpu().numpy() for k, v in feats.items()}

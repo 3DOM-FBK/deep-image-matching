@@ -5,12 +5,11 @@ import cv2
 import numpy as np
 import torch
 
-from ..constants import TileSelection, Timer
-from ..io.h5 import get_features
+from ..constants import TileSelection
 from ..thirdparty.hloc.extractors.superpoint import SuperPoint
 from ..thirdparty.LightGlue.lightglue import LightGlue
-from .matcher_base import DetectorFreeMatcherBase
 from .lightglue import featuresDict2Lightglue, rbd
+from .matcher_base import DetectorFreeMatcherBase
 
 logger = logging.getLogger("dim")
 
@@ -18,18 +17,20 @@ logger = logging.getLogger("dim")
 def rotate_image_90(image: np.ndarray, k: int = 1) -> np.ndarray:
     """
     Rotate image by 90 degrees k times.
-    
+
     Args:
         image (np.ndarray): Input image
         k (int): Number of 90-degree rotations (1=90, 2=180, 3=270)
-    
+
     Returns:
         np.ndarray: Rotated image
     """
     return np.rot90(image, k)
 
 
-def rotate_keypoints_90(keypoints: np.ndarray, image_shape: tuple, k: int = 1) -> np.ndarray:
+def rotate_keypoints_90(
+    keypoints: np.ndarray, image_shape: tuple, k: int = 1
+) -> np.ndarray:
     """
     Rotate keypoints by 90 degrees k times to match np.rot90(image, k) (CCW).
 
@@ -61,31 +62,33 @@ def rotate_keypoints_90(keypoints: np.ndarray, image_shape: tuple, k: int = 1) -
     return rotated_kpts
 
 
-def rotate_keypoints_back(keypoints: np.ndarray, original_shape: tuple, k: int = 1) -> np.ndarray:
+def rotate_keypoints_back(
+    keypoints: np.ndarray, original_shape: tuple, k: int = 1
+) -> np.ndarray:
     """
     Rotate keypoints back to original orientation from k 90-degree rotations.
-    
+
     Args:
         keypoints (np.ndarray): Keypoints in rotated image coordinates
         original_shape (tuple): Original image shape (H, W)
         k (int): Number of 90-degree rotations that were applied
-    
+
     Returns:
         np.ndarray: Keypoints back in original coordinates
     """
     # To undo k rotations, rotate by (4 - k) % 4
     H, W = original_shape
-    
+
     # Calculate the shape after k rotations
     rotated_shape = (W, H) if k % 2 == 1 else (H, W)
-    
+
     return rotate_keypoints_90(keypoints, rotated_shape, (4 - k) % 4)
 
 
 class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
     """
     SuperPoint + LightGlue Pair Matcher with rotation invariance.
-    
+
     This matcher addresses the non-rotation-invariant nature of SuperPoint+LightGlue
     by running matching on the original image and 3 rotated versions (90, 180, 270 degrees)
     of the second image, then selecting matches from the pair with the most matches.
@@ -106,7 +109,7 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
             "flash": True,
         },
     }
-    
+
     grayscale = False
     as_float = True
     min_matches = 20
@@ -116,7 +119,7 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
     def __init__(self, config={}) -> None:
         """
         Initialize SuperPointLightGluePairMatcher.
-        
+
         Args:
             config: Configuration options (Config object).
         """
@@ -151,23 +154,25 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
     def _extract_features(self, image: np.ndarray) -> dict:
         """
         Extract features from image using SuperPoint.
-        
+
         Args:
             image (np.ndarray): Input image
-        
+
         Returns:
             dict: Features dictionary with keypoints and descriptors (numpy)
         """
         # Convert image to tensor
         img_tensor = self._frame2tensor(image, self._device)
-        
+
         # Extract features via SuperPoint (expects dict with 'image' key)
         with torch.inference_mode():
             features = self.extractor({"image": img_tensor})
-        
+
         # Remove batch dimension and list/tuple wrapping
-        feats = {k: v[0] if isinstance(v, (list, tuple)) else v for k, v in features.items()}
-        
+        feats = {
+            k: v[0] if isinstance(v, (list, tuple)) else v for k, v in features.items()
+        }
+
         # Convert tensors to numpy (ensure they're on CPU first)
         feats_np = {}
         for k, v in feats.items():
@@ -176,18 +181,18 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
                 feats_np[k] = v.detach().cpu().numpy()
             else:
                 feats_np[k] = np.asarray(v) if not isinstance(v, np.ndarray) else v
-        
+
         # Fix descriptor layout: ensure (N, D) format where N = num keypoints
         if "descriptors" in feats_np:
             desc = feats_np["descriptors"]
             kpts = feats_np["keypoints"]
             n_kpts = len(kpts)
-            
+
             if desc.ndim == 2:
                 if desc.shape[1] == n_kpts and desc.shape[0] != n_kpts:
                     # (D, N) -> transpose to (N, D)
                     feats_np["descriptors"] = desc.T
-        
+
         return feats_np
 
     def _match_with_features(self, feats0: dict, feats1: dict) -> tuple:
@@ -225,8 +230,11 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
             matches_idx = match_res_np["matches"]
 
             if len(matches_idx) == 0:
-                return np.array([], dtype=np.float32).reshape(0, 2), \
-                       np.array([], dtype=np.float32).reshape(0, 2), 0
+                return (
+                    np.array([], dtype=np.float32).reshape(0, 2),
+                    np.array([], dtype=np.float32).reshape(0, 2),
+                    0,
+                )
 
             mkpts0 = feats0["keypoints"][matches_idx[:, 0]]
             mkpts1 = feats1["keypoints"][matches_idx[:, 1]]
@@ -236,8 +244,11 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
         except Exception as e:
             logger.warning(f"Matching failed: {str(e)}")
             logger.debug("", exc_info=True)
-            return np.array([], dtype=np.float32).reshape(0, 2), \
-                   np.array([], dtype=np.float32).reshape(0, 2), 0
+            return (
+                np.array([], dtype=np.float32).reshape(0, 2),
+                np.array([], dtype=np.float32).reshape(0, 2),
+                0,
+            )
 
     @torch.no_grad()
     def _match_pairs(
@@ -248,12 +259,12 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
     ):
         """
         Perform pair matching with rotation compensation.
-        
+
         Args:
             feature_path (Path): Path to h5 feature file
             img0_path (Path): Path to first image
             img1_path (Path): Path to second image
-        
+
         Returns:
             np.ndarray: Matching array
         """
@@ -286,12 +297,16 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
                 image1_rot = rotate_image_90(image1_, rotation)
                 shape_1_rot = image1_rot.shape[:2]
 
-            logger.debug(f"  Extracting features from {img1_name} (rotation {rotation * 90}°)")
+            logger.debug(
+                f"  Extracting features from {img1_name} (rotation {rotation * 90}°)"
+            )
             # Extract features from rotated image 1
             feats1_rot = self._extract_features(image1_rot)
 
             # Match features
-            mkpts0, mkpts1_rot, match_count = self._match_with_features(feats0, feats1_rot)
+            mkpts0, mkpts1_rot, match_count = self._match_with_features(
+                feats0, feats1_rot
+            )
 
             # If this rotation gives more matches, update best
             if match_count > best_count:
@@ -300,7 +315,9 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
                 best_mkpts1 = mkpts1_rot
                 best_rotation = rotation
 
-            logger.debug(f"    Rotation {rotation * 90}° degrees: {match_count} matches")
+            logger.debug(
+                f"    Rotation {rotation * 90}° degrees: {match_count} matches"
+            )
 
         if best_count == 0:
             logger.warning(f"No matches found between {img0_name} and {img1_name}")
@@ -309,7 +326,9 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
 
         # Rotate matched keypoints back to original orientation if needed
         if best_rotation != 0:
-            best_mkpts1 = rotate_keypoints_back(best_mkpts1, original_shape_1, best_rotation)
+            best_mkpts1 = rotate_keypoints_back(
+                best_mkpts1, original_shape_1, best_rotation
+            )
 
         # Resize keypoints back to original image scale
         best_mkpts0 = self._resize_keypoints(self._quality, best_mkpts0)
@@ -343,7 +362,7 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
     ) -> np.ndarray:
         """
         Match features between two images using a tiling approach.
-        
+
         Note: For this matcher, tiling is simplified to not split the tiles further.
         """
         logger.debug("Matching by tile...")
@@ -352,27 +371,31 @@ class SuperPointLightGluePairMatcher(DetectorFreeMatcherBase):
         # In future, this could be extended to handle tiling better
         matches = self._match_pairs(feature_path, img0, img1)
 
-        return matches if matches is not None else np.array([], dtype=np.int32).reshape(0, 2)
+        return (
+            matches
+            if matches is not None
+            else np.array([], dtype=np.int32).reshape(0, 2)
+        )
 
     def _frame2tensor(self, image: np.ndarray, device: str = "cpu") -> torch.Tensor:
         """
         Convert image to tensor suitable for SuperPoint.
-        
+
         Args:
             image (np.ndarray): Input image
             device (str): Device to move tensor to
-        
+
         Returns:
             torch.Tensor: Image tensor with shape (1, 1, H, W)
         """
         # Convert to grayscale if needed
         if len(image.shape) == 3:
             image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        
+
         # Normalize to [0, 1]
         image = image.astype(np.float32) / 255.0
-        
+
         # Add batch and channel dimensions: (H, W) -> (1, 1, H, W)
         image = torch.from_numpy(image[None, None]).to(device)
-        
+
         return image

@@ -1,7 +1,7 @@
 import logging
 from itertools import combinations
 from pathlib import Path
-from typing import List, Optional, Tuple, TypedDict, Union
+from typing import TypedDict
 
 import cv2
 import h5py
@@ -19,13 +19,13 @@ from deep_image_matching.utils.geometric_verification import geometric_verificat
 
 class FeaturesDict(TypedDict):
     keypoints: np.ndarray
-    descriptors: Optional[np.ndarray]
-    scores: Optional[np.ndarray]
+    descriptors: np.ndarray | None
+    scores: np.ndarray | None
 
 
 def read_tensor_image(
     path: Path, resize_to: int = 500, device="cuda"
-) -> Tuple[np.ndarray, float]:
+) -> tuple[np.ndarray, float]:
     device = torch.device(device) if torch.cuda.is_available() else torch.device("cpu")
     img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     size = img.shape[:2][::-1]
@@ -94,7 +94,7 @@ def save_features_h5(feature_path, features, im_name, as_half=True):
 
 
 def match_low_resolution(
-    img_list: List[Union[str, Path]],
+    img_list: list[str | Path],
     feature_path: Path,
     matches_path: Path,
     resize_max: int = 2000,
@@ -103,7 +103,7 @@ def match_low_resolution(
     sp_cfg: dict = {},
     lg_cfg: dict = {},
     gv_cfg: dict = {},
-) -> List[tuple]:
+) -> list[tuple]:
     timer = Timer(log_level=logging.DEBUG)
 
     # Generate all possible pairs

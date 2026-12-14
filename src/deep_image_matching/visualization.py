@@ -1,5 +1,4 @@
 import importlib
-from typing import Tuple
 
 import cv2
 import matplotlib.pyplot as plt
@@ -48,9 +47,9 @@ def viz_matches_cv2(
     pts0: np.ndarray,
     pts1: np.ndarray,
     save_path: str = None,
-    pts_col: Tuple[int] = (0, 0, 255),
+    pts_col: tuple[int] = (0, 0, 255),
     point_size: int = 1,
-    line_col: Tuple[int] = (0, 255, 0),
+    line_col: tuple[int] = (0, 255, 0),
     line_thickness: int = 1,
     margin: int = 10,
     autoresize: bool = True,
@@ -104,7 +103,7 @@ def viz_matches_cv2(
     out = np.stack([out] * 3, -1)
 
     mkpts0, mkpts1 = np.round(pts0).astype(int), np.round(pts1).astype(int)
-    for (x0, y0), (x1, y1) in zip(mkpts0, mkpts1):
+    for (x0, y0), (x1, y1) in zip(mkpts0, mkpts1, strict=False):
         if line_thickness > -1:
             # draw lines between matching keypoints
             cv2.line(
@@ -117,7 +116,7 @@ def viz_matches_cv2(
             )
 
     # display line end-points as circles
-    for (x0, y0), (x1, y1) in zip(mkpts0, mkpts1):
+    for (x0, y0), (x1, y1) in zip(mkpts0, mkpts1, strict=False):
         cv2.circle(out, (x0, y0), point_size, pts_col, -1, lineType=cv2.LINE_AA)
         cv2.circle(
             out,

@@ -8,7 +8,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from pprint import pprint
-from typing import Union
 
 import yaml
 
@@ -233,7 +232,7 @@ confs = {
             "width_confidence": 0.99,  # point pruning, disable with -1
             "filter_threshold": 0.1,  # match threshold
             "input_dim": 256,  # RDD descriptor dimension
-            "weights": '../../rdd/RDD/weights/RDD_lg-v2.pth',  # path to the weights
+            "weights": "../../rdd/RDD/weights/RDD_lg-v2.pth",  # path to the weights
         },
     },
     "orb+kornia_matcher": {
@@ -787,7 +786,7 @@ class Config:
         pprint(self.matcher)
         print("\n")
 
-    def save(self, path: Union[Path, str, None] = None):
+    def save(self, path: Path | str | None = None):
         """Save configuration to file.
 
         Args:

@@ -64,10 +64,7 @@ def plot_intensity_curve(image_path):
 if __name__ == "__main__":
     # Specify the path to your image
     # Replace with your own image path
-    image_path = os.environ.get(
-        "TEST_IMAGE_PATH",
-        "./test_images/sample.jpg"
-    )
+    image_path = os.environ.get("TEST_IMAGE_PATH", "./test_images/sample.jpg")
 
     # Call the function to plot the intensity curve with Gaussian fit and outlier rejection
     plot_intensity_curve(image_path)

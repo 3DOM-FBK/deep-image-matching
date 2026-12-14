@@ -1,7 +1,5 @@
-import yaml
 import numpy as np
 import torch
-from pathlib import Path
 
 from ..thirdparty.liftfeat.models.liftfeat_wrapper import MODEL_PATH, LiftFeat
 from .extractor_base import ExtractorBase
@@ -16,7 +14,6 @@ class LiftFeatExtractor(ExtractorBase):
     required_inputs = []
     grayscale = False
     descriptor_size = 128
-    
 
     def __init__(self, config: dict):
         # Init the base class
@@ -24,10 +21,14 @@ class LiftFeatExtractor(ExtractorBase):
 
         # Load extractor
         cfg = self.config.get("extractor")
-        detct_threshold = cfg.get("detect_threshold", self._default_conf["detect_threshold"])
+        detct_threshold = cfg.get(
+            "detect_threshold", self._default_conf["detect_threshold"]
+        )
 
-        self._extractor = LiftFeat(weight=MODEL_PATH,detect_threshold=detct_threshold)
-        self.max_num_keypoints = cfg.get("max_keypoints", self._default_conf["max_keypoints"])
+        self._extractor = LiftFeat(weight=MODEL_PATH, detect_threshold=detct_threshold)
+        self.max_num_keypoints = cfg.get(
+            "max_keypoints", self._default_conf["max_keypoints"]
+        )
 
     @torch.no_grad()
     def _extract(self, image: np.ndarray) -> np.ndarray:
@@ -41,11 +42,11 @@ class LiftFeatExtractor(ExtractorBase):
         scores = feats["scores"]
         if len(scores) > self.max_num_keypoints:
             # Get indices of top max_num_keypoints by score
-            top_indices = np.argsort(scores)[::-1][:self.max_num_keypoints]
+            top_indices = np.argsort(scores)[::-1][: self.max_num_keypoints]
             feats["keypoints"] = feats["keypoints"][top_indices, :]
             feats["descriptors"] = feats["descriptors"][top_indices, :]
             feats["scores"] = scores[top_indices]
-        
+
         feats["descriptors"] = feats["descriptors"].T
 
         return feats

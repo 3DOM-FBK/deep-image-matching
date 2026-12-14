@@ -77,7 +77,9 @@ class NetVLAD(BaseModel):
         mat = loadmat(checkpoint_path, struct_as_record=False, squeeze_me=True)
 
         # CNN weights.
-        for layer, mat_layer in zip(self.backbone.children(), mat["net"].layers):
+        for layer, mat_layer in zip(
+            self.backbone.children(), mat["net"].layers, strict=False
+        ):
             if isinstance(layer, nn.Conv2d):
                 w = mat_layer.weights[0]  # Shape: S x S x IN x OUT
                 b = mat_layer.weights[1]  # Shape: OUT

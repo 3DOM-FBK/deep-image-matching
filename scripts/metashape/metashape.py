@@ -25,7 +25,6 @@ SOFTWARE.
 import datetime
 import logging
 from pathlib import Path
-from typing import List, Union
 from xml.etree import ElementTree as ET
 
 import Metashape
@@ -48,7 +47,7 @@ from .metashape_core import (
 REGION_RESIZE_FCT = 10.0
 
 
-def build_metashape_cfg(cfg: edict, timestamp: Union[str, datetime.datetime]) -> edict:
+def build_metashape_cfg(cfg: edict, timestamp: str | datetime.datetime) -> edict:
     """
     # build_metashape_cfg Build metashape configuration dictionary, starting from global configuration dictionary.
 
@@ -108,7 +107,7 @@ def build_metashape_cfg(cfg: edict, timestamp: Union[str, datetime.datetime]) ->
 class MetashapeProject:
     def __init__(
         self,
-        image_list: List[Path],
+        image_list: list[Path],
         cfg: edict,
         timer: AverageTimer = None,
     ) -> None:
@@ -129,7 +128,7 @@ class MetashapeProject:
         logging.info(f"Created project {self.project_path}.")
 
     def add_images(
-        self, image_list: List[Path], load_camera_reference: bool = True
+        self, image_list: list[Path], load_camera_reference: bool = True
     ) -> None:
         images = [str(x) for x in image_list if x.is_file()]
         self.doc.chunk.addPhotos(images)
@@ -276,7 +275,7 @@ class MetashapeProject:
             delimiter=",",
         )
 
-    def export_camera_extrinsics(self, dir: Union[str, Path] = None):
+    def export_camera_extrinsics(self, dir: str | Path = None):
         if dir is None:
             dir = self.cfg.project_path.parent / "camera_estimated_extrinsics"
         else:
@@ -387,7 +386,7 @@ class MetashapeWriter:
 class MetashapeReader:
     def __init__(
         self,
-        metashape_dir: Union[str, Path],
+        metashape_dir: str | Path,
         num_cams: int,
     ) -> None:
         self.folder_path = metashape_dir
@@ -398,19 +397,19 @@ class MetashapeReader:
 
     @deprecated
     # NOTE: this function is not working properly. Need to be fixed
-    def get_K(self, camera_id: int = None) -> Union[np.ndarray, dict]:
+    def get_K(self, camera_id: int = None) -> np.ndarray | dict:
         if camera_id:
             return self.K[camera_id]
         else:
             return self.K
 
-    def get_dist(self, camera_id: int = None) -> Union[np.ndarray, dict]:
+    def get_dist(self, camera_id: int = None) -> np.ndarray | dict:
         if camera_id:
             return self.dist[camera_id]
         else:
             return self.dist
 
-    def get_extrinsics(self, camera_id: int = None) -> Union[np.ndarray, dict]:
+    def get_extrinsics(self, camera_id: int = None) -> np.ndarray | dict:
         if camera_id:
             return self.extrinsics[camera_id]
         else:
@@ -421,7 +420,7 @@ class MetashapeReader:
 
     def read_calibration_from_file(
         self,
-        filename_list: List[Union[str, Path]] = None,
+        filename_list: list[str | Path] = None,
     ) -> None:
         """
         read_calibration_from_file Read Calibration txt file formatted as described in read_opencv_calibration function (lib.import_export.importing)
@@ -440,7 +439,7 @@ class MetashapeReader:
 
     def read_cameras_from_file(
         self,
-        path: Union[str, Path],
+        path: str | Path,
     ) -> pd.DataFrame:
         """
         read_cameras_from_file read Metashape default export for Camera Reference
@@ -473,7 +472,7 @@ class MetashapeReader:
 
     def read_cameras_extrinsics(
         self,
-        dir: Union[str, Path] = None,
+        dir: str | Path = None,
         file_ext: str = "txt",
     ) -> dict:
         """

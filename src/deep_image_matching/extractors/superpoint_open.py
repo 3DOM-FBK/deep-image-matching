@@ -54,14 +54,24 @@ class SuperPointOpen(nn.Module):
         return self._forward(data)
 
     def _init(self, conf):
-        self.net = superpoint_pytorch.SuperPoint(
-              detection_threshold=conf['keypoint_threshold'],
-              max_num_keypoints=conf['max_keypoints'], 
-              nms_radius=conf['nms_radius'],
-              descriptor_dim=256,
-              ).cuda().eval()
+        self.net = (
+            superpoint_pytorch.SuperPoint(
+                detection_threshold=conf["keypoint_threshold"],
+                max_num_keypoints=conf["max_keypoints"],
+                nms_radius=conf["nms_radius"],
+                descriptor_dim=256,
+            )
+            .cuda()
+            .eval()
+        )
         # Resolve weights path relative to this file's directory
-        weights_path = Path(__file__).parent.parent / 'thirdparty' / 'SuperPoint_open' / 'weights' / 'superpoint_v6_from_tf.pth'
+        weights_path = (
+            Path(__file__).parent.parent
+            / "thirdparty"
+            / "SuperPoint_open"
+            / "weights"
+            / "superpoint_v6_from_tf.pth"
+        )
         state_dict = torch.load(weights_path)
         self.net.load_state_dict(state_dict)
 
@@ -131,13 +141,15 @@ class SuperPointOpenExtractor(ExtractorBase):
         # Pad to multiple of 8 for height and width (last 2 dimensions)
         pad_width = [(0, 0), (0, 0)]  # No padding for batch and channel dimensions
         for s in image_np.shape[2:]:  # Pad only height and width
-            pad_width.append((0, int(np.ceil(s/8))*8 - s))
+            pad_width.append((0, int(np.ceil(s / 8)) * 8 - s))
         image_np = np.pad(image_np, pad_width)
 
         # Extract features
-        feats = self._extractor({"image": torch.from_numpy(image_np).to("cuda").float()})
-        feats = {k.replace('keypoint_scores', 'scores'): v for k, v in feats.items()}
-        descs = feats['descriptors'][0].T
+        feats = self._extractor(
+            {"image": torch.from_numpy(image_np).to("cuda").float()}
+        )
+        feats = {k.replace("keypoint_scores", "scores"): v for k, v in feats.items()}
+        descs = feats["descriptors"][0].T
         feats["descriptors"] = descs
 
         # Remove elements from list/tuple

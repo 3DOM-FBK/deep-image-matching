@@ -3,7 +3,6 @@ import os
 import sqlite3
 from pathlib import Path
 from statistics import mean
-from typing import Union
 
 import matplotlib
 import networkx as nx
@@ -19,7 +18,7 @@ logger = logging.getLogger("dim")
 TEMPLATE_DIR = Path(__file__).parent / "utils" / "templates"
 
 
-def save_output_graph(G: nx.Graph, path: Union[str, Path]) -> None:
+def save_output_graph(G: nx.Graph, path: str | Path) -> None:
     """Save a NetworkX graph as an HTML visualization using pyvis.
 
     Args:
@@ -58,9 +57,7 @@ def save_output_graph(G: nx.Graph, path: Union[str, Path]) -> None:
         fp.write(html)
 
 
-def view_graph(
-    db: Union[str, Path], output_dir: Union[str, Path], imgs_dir: Union[str, Path]
-) -> None:
+def view_graph(db: str | Path, output_dir: str | Path, imgs_dir: str | Path) -> None:
     """Create graph visualizations from image matching database.
 
     This function creates interactive HTML visualizations of the image matching graph,

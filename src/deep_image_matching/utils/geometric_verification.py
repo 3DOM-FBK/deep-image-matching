@@ -1,6 +1,5 @@
 import importlib
 import logging
-from typing import Tuple, Union
 
 import cv2
 import numpy as np
@@ -51,13 +50,13 @@ def log_error(err: Exception, method: str, fallback: bool = False) -> None:
 def geometric_verification(
     kpts0: np.ndarray = None,
     kpts1: np.ndarray = None,
-    method: Union[str, int, GeometricVerification] = "magsac",
+    method: str | int | GeometricVerification = "magsac",
     threshold: float = 1,
     confidence: float = 0.9999,
     max_iters: int = 10000,
     quiet: bool = False,
     **kwargs,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """
     Computes the fundamental matrix and inliers between the two images using geometric verification.
 

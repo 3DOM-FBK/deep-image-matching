@@ -3,7 +3,7 @@ import logging
 from abc import ABCMeta, abstractmethod
 from itertools import product
 from pathlib import Path
-from typing import Optional, Tuple, TypedDict
+from typing import TypedDict
 
 import cv2
 import h5py
@@ -28,9 +28,9 @@ logger = logging.getLogger("dim")
 class FeaturesDict(TypedDict):
     keypoints: np.ndarray
     descriptors: np.ndarray
-    scores: Optional[np.ndarray]
-    lafs: Optional[np.ndarray]
-    tile_idx: Optional[np.ndarray]
+    scores: np.ndarray | None
+    lafs: np.ndarray | None
+    tile_idx: np.ndarray | None
 
 
 def matcher_loader(root, model):
@@ -833,7 +833,7 @@ class DetectorFreeMatcherBase(metaclass=ABCMeta):
         self, feature_path, im0_name, im1_name, new_keypoints0, new_keypoints1, matches0
     ) -> np.ndarray:
         for i, im_name, new_keypoints in zip(
-            [0, 1], [im0_name, im1_name], [new_keypoints0, new_keypoints1]
+            [0, 1], [im0_name, im1_name], [new_keypoints0, new_keypoints1], strict=False
         ):
             features = get_features(feature_path, im_name)
             existing_keypoints = features["keypoints"]
@@ -858,7 +858,7 @@ class DetectorFreeMatcherBase(metaclass=ABCMeta):
 
     def _resize_image(
         self, quality: Quality, image: np.ndarray, interp: str = "cv2_area"
-    ) -> Tuple[np.ndarray]:
+    ) -> tuple[np.ndarray]:
         """
         Resize images based on the specified quality.
 
@@ -999,7 +999,7 @@ def tile_selection(
     img1: Path,
     method: TileSelection,
     quality: Quality,
-    tile_size: Tuple[int, int],
+    tile_size: tuple[int, int],
     tile_overlap: int,
     preselection_extractor: ExtractorBase = None,
     preselection_matcher: MatcherBase = None,
@@ -1058,7 +1058,7 @@ def tile_selection(
     elif method == TileSelection.GRID:
         # Match tiles by regular grid
         logger.debug("Matching tiles by regular grid")
-        tile_pairs = sorted(zip(tiles0.keys(), tiles1.keys()))
+        tile_pairs = sorted(zip(tiles0.keys(), tiles1.keys(), strict=False))
     elif method == TileSelection.PRESELECTION:
         # Match tiles by preselection running matching on downsampled images
         logger.debug("Matching tiles by downsampling preselection")
@@ -1160,12 +1160,12 @@ def tile_selection(
             c = "r"
             s = 2
             fig, axes = plt.subplots(1, 2)
-            for ax, img, kp in zip(axes, [image0, image1], [kp0, kp1]):
+            for ax, img, kp in zip(axes, [image0, image1], [kp0, kp1], strict=False):
                 ax.imshow(cv2.cvtColor(img, cv2.COLOR_BAYER_BG2BGR))
                 ax.scatter(kp[:, 0], kp[:, 1], s=s, c=c)
                 ax.axis("off")
                 ax.set_aspect("equal")
-            for lim0, lim1 in zip(t_orig0.values(), t_orig1.values()):
+            for lim0, lim1 in zip(t_orig0.values(), t_orig1.values(), strict=False):
                 axes[0].axvline(lim0[0])
                 axes[0].axhline(lim0[1])
                 axes[1].axvline(lim1[0])
@@ -1175,7 +1175,6 @@ def tile_selection(
             fig.savefig(out_dir / f"{img0.name}-{img1.name}.jpg")
             plt.close()
     elif method == TileSelection.PRESELECTION_AFFINE_TRANSFORM:
-
         logger.debug("Matching tiles by preselection with affine transform")
 
         if pipeline == "superpoint+lightglue":
@@ -1252,14 +1251,19 @@ def tile_selection(
         if len(kp0) < 3:
             # Not enough points to estimate a transform!
             logger.warning(
-                "Not enough matches (<3) to estimate affine transform. Falling back to standard PRESELECTION.")
+                "Not enough matches (<3) to estimate affine transform. Falling back to standard PRESELECTION."
+            )
 
             # --- RUN THE PRESELECTION LOGIC AS A FALLBACK ---
             tile_pairs = set()
             all_pairs = sorted(product(tiles0.keys(), tiles1.keys()))
             for tidx0, tidx1 in all_pairs:
-                ret0 = points_in_rect(kp0, get_tile_bounding_box(t_orig0[tidx0], tile_size))
-                ret1 = points_in_rect(kp1, get_tile_bounding_box(t_orig1[tidx1], tile_size))
+                ret0 = points_in_rect(
+                    kp0, get_tile_bounding_box(t_orig0[tidx0], tile_size)
+                )
+                ret1 = points_in_rect(
+                    kp1, get_tile_bounding_box(t_orig1[tidx1], tile_size)
+                )
                 n_matches = sum(ret0 & ret1)
                 if n_matches > min_matches_per_tile:
                     tile_pairs.add((tidx0, tidx1))
@@ -1273,7 +1277,9 @@ def tile_selection(
             # Pre-build rectangles for image1 tiles
             tiles1_rects = {}
             for t1idx, bl1 in t_orig1.items():
-                tiles1_rects[t1idx] = np.array(get_tile_bounding_box(bl1, tile_size), dtype=np.float32)
+                tiles1_rects[t1idx] = np.array(
+                    get_tile_bounding_box(bl1, tile_size), dtype=np.float32
+                )
 
             # For speed: vectorize img1 tile rects into an array
             t1_ids = np.array(list(tiles1_rects.keys()))
@@ -1286,14 +1292,15 @@ def tile_selection(
 
             # For each tile in image0, transform its corners to image1 and check intersection
             for t0idx, bl0 in t_orig0.items():
-
-                rect0 = np.array(get_tile_bounding_box(bl0, tile_size), dtype=np.float32)
+                rect0 = np.array(
+                    get_tile_bounding_box(bl0, tile_size), dtype=np.float32
+                )
 
                 # Expand source rect slightly
                 rect0_exp = rect0.copy()
-                rect0_exp[0] -= margin_x;
+                rect0_exp[0] -= margin_x
                 rect0_exp[2] += margin_x
-                rect0_exp[1] -= margin_y;
+                rect0_exp[1] -= margin_y
                 rect0_exp[3] += margin_y
 
                 # Transform to img1 space
@@ -1323,17 +1330,29 @@ def tile_selection(
                 kp1_in = kp1
                 filtered = []
                 # Precompute dict of rects for img0 tiles too
-                tiles0_rects = {t0idx: np.array(get_tile_bounding_box(bl0, tile_size), dtype=np.float32)
-                                for t0idx, bl0 in t_orig0.items()}
+                tiles0_rects = {
+                    t0idx: np.array(
+                        get_tile_bounding_box(bl0, tile_size), dtype=np.float32
+                    )
+                    for t0idx, bl0 in t_orig0.items()
+                }
 
-                for (t0idx, t1idx) in tile_pairs:
+                for t0idx, t1idx in tile_pairs:
                     r0 = tiles0_rects[t0idx]
                     r1 = tiles1_rects[t1idx]
                     # Count preselection matches that fall in both rects
-                    in0 = (kp0_in[:, 0] >= r0[0]) & (kp0_in[:, 0] <= r0[2]) & \
-                          (kp0_in[:, 1] >= r0[1]) & (kp0_in[:, 1] <= r0[3])
-                    in1 = (kp1_in[:, 0] >= r1[0]) & (kp1_in[:, 0] <= r1[2]) & \
-                          (kp1_in[:, 1] >= r1[1]) & (kp1_in[:, 1] <= r1[3])
+                    in0 = (
+                        (kp0_in[:, 0] >= r0[0])
+                        & (kp0_in[:, 0] <= r0[2])
+                        & (kp0_in[:, 1] >= r0[1])
+                        & (kp0_in[:, 1] <= r0[3])
+                    )
+                    in1 = (
+                        (kp1_in[:, 0] >= r1[0])
+                        & (kp1_in[:, 0] <= r1[2])
+                        & (kp1_in[:, 1] >= r1[1])
+                        & (kp1_in[:, 1] <= r1[3])
+                    )
                     if int(np.sum(in0 & in1)) >= min_matches_per_tile:
                         filtered.append((t0idx, t1idx))
                 tile_pairs = sorted(set(filtered))
@@ -1450,23 +1469,30 @@ def rbd2np(data: dict) -> dict:
         for k, v in data.items()
     }
 
+
 def estimate_affine_from_matches(kp0: np.ndarray, kp1: np.ndarray) -> np.ndarray:
-    """ Estimate img0->img1 affine (2x3) from matched keypoints. Falls back to identity if estimation fails."""
+    """Estimate img0->img1 affine (2x3) from matched keypoints. Falls back to identity if estimation fails."""
 
     M = None
     try:
-        if 'cv2' in globals():
+        if "cv2" in globals():
             # robust fit allowing outliers
-            M, _ = cv2.estimateAffinePartial2D(kp0, kp1, method=cv2.RANSAC,
-                                               ransacReprojThreshold=4.0, confidence=0.999,
-                                               maxIters=10000)
+            M, _ = cv2.estimateAffinePartial2D(
+                kp0,
+                kp1,
+                method=cv2.RANSAC,
+                ransacReprojThreshold=4.0,
+                confidence=0.999,
+                maxIters=10000,
+            )
         if M is None:
             # fallback to least-squares fit
             from skimage.transform import estimate_transform
-            tform = estimate_transform('affine', kp0, kp1)
+
+            tform = estimate_transform("affine", kp0, kp1)
             M = tform.params[:2, :]  # 2x3
-    except (Exception,):
-        logger.warning(f"Affine estimation failed")
+    except Exception:
+        logger.warning("Affine estimation failed")
         M = None
 
     if M is None or not np.isfinite(M).all():
@@ -1475,14 +1501,14 @@ def estimate_affine_from_matches(kp0: np.ndarray, kp1: np.ndarray) -> np.ndarray
 
     return M.astype(np.float32)
 
+
 def transform_rectangle_with_affine(M: np.ndarray, bounds: list) -> np.ndarray:
-    """ Transform rectangle with affine transformation M"""
+    """Transform rectangle with affine transformation M"""
 
     xmin, ymin, xmax, ymax = bounds
-    corners = np.array([[xmin, ymin],
-                        [xmin, ymax],
-                        [xmax, ymax],
-                        [xmax, ymin]], dtype=np.float32)
+    corners = np.array(
+        [[xmin, ymin], [xmin, ymax], [xmax, ymax], [xmax, ymin]], dtype=np.float32
+    )
     # to homogeneous
     corners_h = np.c_[corners, np.ones((4, 1), dtype=np.float32)]
     warped = corners_h @ M.T
