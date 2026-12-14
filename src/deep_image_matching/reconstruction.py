@@ -6,6 +6,8 @@ from typing import Any
 import enlighten
 import pycolmap
 
+from .utils.oom import oom_guard
+
 logger = logging.getLogger("dim")
 
 
@@ -71,7 +73,11 @@ def incremental_reconstruction(
         pipeline_options.mapper.filter_min_tri_angle = filter_min_tri_angle
 
     sfm_dir.mkdir(exist_ok=True, parents=True)
-    reconstructions = incremental_mapping_with_pbar(database_path, image_dir, sfm_dir)
+    # Nothing to skip for a whole reconstruction: log the OOM with suggestions and re-raise
+    with oom_guard("reconstruction", str(database_path), on_oom="raise"):
+        reconstructions = incremental_mapping_with_pbar(
+            database_path, image_dir, sfm_dir
+        )
 
     if len(reconstructions) == 0:
         logger.error("Could not reconstruct any model!")

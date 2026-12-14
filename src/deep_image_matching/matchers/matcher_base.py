@@ -19,6 +19,7 @@ from ..thirdparty.hloc.extractors.superpoint import SuperPoint
 from ..thirdparty.LightGlue.lightglue import LightGlue
 from ..utils.geometric_verification import geometric_verification
 from ..utils.image import resize_image
+from ..utils.oom import is_oom
 from ..utils.tiling import Tiler
 from ..visualization import viz_matches_cv2, viz_matches_mpl
 
@@ -254,7 +255,7 @@ class MatcherBase(metaclass=ABCMeta):
                     matches = self._match_pairs(features0, features1)
                     timer_match.update("match full images")
                 except Exception as e:
-                    if "CUDA out of memory" in str(e):
+                    if is_oom(e):
                         logger.warning(f"Matching full images failed: {e}.")
                         fallback_flag = True
                     else:

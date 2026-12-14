@@ -35,6 +35,7 @@ from .pairs_generator import PairsGenerator
 from .utils import ImageList, get_pairs_from_file
 from .utils.geometric_verification import geometric_verification
 from .utils.image import ImageList
+from .utils.oom import OomReport, is_oom, oom_guard
 
 logger = logging.getLogger("dim")
 timer = Timer(logger=logger)
@@ -275,6 +276,7 @@ class ImageMatcher:
         self.config = config
         self.image_dir = Path(config.general["image_dir"])
         self.output_dir = Path(config.general["output_dir"])
+        self.oom_report = OomReport()
         self.strategy = config.general["matching_strategy"]
         self.extraction = config.extractor["name"]
         self.matching = config.matcher["name"]
@@ -333,6 +335,21 @@ class ImageMatcher:
             f"  Geometric verification: {self.config.general['geom_verification'].name}"
         )
         logger.info(f"  CUDA available: {torch.cuda.is_available()}")
+
+    def _oom_params(self) -> dict:
+        g = self.config.general
+        return {"quality": g["quality"].name, "tile_size": g["tile_size"]}
+
+    def _oom_kwargs(self) -> dict:
+        return {"on_oom": self.config.general["on_oom"], "report": self.oom_report}
+
+    def _save_oom_report(self) -> None:
+        if self.oom_report.failures:
+            path = self.output_dir / "oom_report.json"
+            self.oom_report.save(path)
+            logger.warning(
+                f"{len(self.oom_report.failures)} items failed (OOM), see {path}"
+            )
 
     @property
     def img_names(self):
@@ -425,10 +442,15 @@ class ImageMatcher:
         pprint(self.config.extractor)
 
         # Extract features
+        feature_path = self.output_dir / "features.h5"
         for img in tqdm(self.image_list):
-            feature_path = self._extractor.extract(img)
+            with oom_guard(
+                "extraction", str(img), self._oom_params(), **self._oom_kwargs()
+            ):
+                feature_path = self._extractor.extract(img)
 
         torch.cuda.empty_cache()
+        self._save_oom_report()
         logger.info("Features extracted!")
 
         return feature_path
@@ -473,14 +495,22 @@ class ImageMatcher:
 
             # Run matching
             try:
-                self._matcher.match(
-                    feature_path=feature_path,
-                    matches_path=matches_path,
-                    img0=im0,
-                    img1=im1,
-                    try_full_image=try_full_image,
-                )
+                with oom_guard(
+                    "matching",
+                    f"{name0} - {name1}",
+                    self._oom_params(),
+                    **self._oom_kwargs(),
+                ):
+                    self._matcher.match(
+                        feature_path=feature_path,
+                        matches_path=matches_path,
+                        img0=im0,
+                        img1=im1,
+                        try_full_image=try_full_image,
+                    )
             except Exception as e:
+                if is_oom(e):  # on_oom="raise"
+                    raise
                 logger.error(f"Error matching pair {name0} - {name1}: {e}")
                 continue
             timer.update("Match pair")
@@ -488,6 +518,7 @@ class ImageMatcher:
             # NOTE: Geometric verif. has been moved to the end of the matching process
 
         torch.cuda.empty_cache()
+        self._save_oom_report()
         timer.print("matching")
 
         return matches_path
