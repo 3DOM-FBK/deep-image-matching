@@ -1,61 +1,46 @@
-# How to contribute to this project.
+# How to contribute
 
-1. Install the development environment
-
-   We use [uv](https://docs.astral.sh/uv/) for fast and reliable dependency management. First, install uv:
+1. **Install the development environment** with [uv](https://docs.astral.sh/uv/) (Python ≥ 3.11):
 
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
-
-   Then, install the project in development mode with all dependencies:
-
-   ```bash
    uv sync --python 3.12 --group dev
    ```
 
-2. Initialize the pre-commit hooks
-
-   Please initialize the pre-commit hooks, which will automatically run black formatter before each commit.
+2. **Install the pre-commit hooks.** They run `ruff` (lint + format) and strip notebook outputs before each commit. If a hook changes files, commit again.
 
    ```bash
    uv run pre-commit install
    ```
 
-3. Open a new branch for your changes
+3. **Create a branch from `master`**, one branch per change (one PR per branch), named `<type>/<short-kebab-description>`:
 
-   Please open a new branch for your changes, and make sure that your changes are isolated to that branch.
+   | Type | Use for | Example |
+   |---|---|---|
+   | `feature/` | new functionality | `feature/oom-guard` |
+   | `fix/` | bug fixes | `fix/tiling-overlap` |
+   | `refactor/` | restructuring without changing behaviour | `refactor/tiler` |
+   | `chore/` | environment, dependencies, CI, cleanup | `chore/torch-upgrade` |
+   | `docs/` | documentation only | `docs/contributing` |
+   | `test/` | tests and benchmarks only | `test/benchmark-datasets` |
 
    ```bash
-   git checkout -b <branch-name>
+   git checkout master && git pull
+   git checkout -b feature/<short-description>
    ```
 
-4. Make your changes, format your code, and run the tests
-
-   Make your changes (VSCode is strongly recommended as an editor)
-   Please, format your code with a formatter (e.g. black).
-   If you are using VSCode as your editor, you can install the Python extension, and set the formatter to black ([https://code.visualstudio.com/docs/python/formatting](https://code.visualstudio.com/docs/python/formatting)).
-   The pre-commit hooks will automatically run the formatter before each commit.
-   If some code needs to be formatted, the pre-commit hooks stop the commit and format the code. You can then commit again (so better to already have the code well formatted before committing to avoid re-doing the commit).
-   Then, make sure that the tests are passing. You can manually run the tests with pytest:
+4. **Make your changes, then lint, format and test.** Add short tests for new functionality in `tests/`.
 
    ```bash
+   uv run ruff check --fix && uv run ruff format
    uv run pytest
    ```
 
-   If you are using VSCode as your editor, you can also install the [Python extension](https://code.visualstudio.com/docs/python/testing), and run the tests from the editor.
-
-5. Push your changes to the remote repository
-
-   Please push your changes to the remote repository, and open a pull request.
+5. **Push and open a pull request to `master`.** CI (Ubuntu and Windows) must pass. List user-facing changes (new or removed options) in the PR description.
 
    ```bash
-   git push origin <branch-name>
+   git push -u origin <branch-name>
    ```
-
-6. Open a pull request
-
-   Please open a pull request on GitHub to the `dev` branch, and make sure that the tests are passing.
 
 ## Releasing a new version
 

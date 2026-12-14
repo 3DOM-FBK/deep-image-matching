@@ -1,8 +1,10 @@
 repos:
-  - repo: https://github.com/psf/black
-    rev: 23.12.1
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.1
     hooks:
-      - id: black
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
   # - repo: https://github.com/pycqa/flake8
   #   rev: 7.0.0 # Pick a git hash / tag to point to
   #   hooks:
