@@ -37,10 +37,10 @@ jobs:
 
       - name: Install MkDocs and plugins
         run: |
-          uv pip install --upgrade mkdocs mkdocs-material mkdocstrings[python] pillow cairosvg
+          uv pip install --upgrade mkdocs mkdocs-material mkdocstrings[python] "pygments>=2.20" pillow cairosvg
 
       - name: Build site (_site directory name is used for Jekyll compatiblity)
-        run: uv run mkdocs build --config-file ./mkdocs.yml --site-dir ./_site
+        run: uv run --no-sync mkdocs build --config-file ./mkdocs.yml --site-dir ./_site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
