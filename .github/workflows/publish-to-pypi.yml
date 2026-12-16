@@ -1,6 +1,14 @@
-name: Publish Python 🐍 distribution 📦 to PyPI and TestPyPI
+name: Publish Python 🐍 distribution 📦 to PyPI
 
-on: push
+on:
+  push:
+    tags: ["*.*.*"] # release tags, e.g. 2.1.0
+  pull_request:
+    paths: ["pyproject.toml", "src/**", ".github/workflows/publish-to-pypi.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -8,38 +16,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
+      - uses: actions/checkout@v7
         with:
-          version: "latest"
-      - name: Set up Python
-        run: uv python install 3.12
-      - name: Sync dependencies (optional - for validation)
-        run: uv sync --frozen --python 3.12
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
       - name: Build a binary wheel and a source tarball
-        run: uv build
+        run: uv build --python 3.12
+      - name: Check metadata and PyPI size limit (100 MB per file)
+        run: |
+          uvx twine check --strict dist/*
+          ls -lh dist/
+          if find dist -type f -size +100M | grep -q .; then
+            echo "::error::A distribution exceeds PyPI's 100 MB per-file limit"
+            exit 1
+          fi
       - name: Store the distribution packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-package-distributions
           path: dist/
+          if-no-files-found: error
 
   publish-to-pypi:
-    name: >-
-      Publish Python 🐍 distribution 📦 to PyPI
-    if: startsWith(github.ref, 'refs/tags/') # only publish to PyPI on tag pushes
-    needs:
-      - build
+    name: Publish Python 🐍 distribution 📦 to PyPI
+    if: startsWith(github.ref, 'refs/tags/') # only publish on tag pushes
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: pypi
       url: https://pypi.org/p/deep-image-matching
     permissions:
-      id-token: write # IMPORTANT: mandatory for trusted publishing
+      id-token: write # mandatory for trusted publishing
     steps:
-      - name: Download all the dists
-        uses: actions/download-artifact@v4
+      - name: Download the dists
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/

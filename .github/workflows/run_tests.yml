@@ -1,17 +1,28 @@
 name: run-tests
 
+# Branches follow CONTRIBUTING.md (<type>/<name>, one PR each): the PR run
+# covers them, so only master is tested on push.
 on:
   push:
-    branches: "*" # Run on all branches
+    branches: [master]
+    paths-ignore: &ignore ["docs/**", "**.md", "mkdocs.yml", "notebooks/**"]
   pull_request:
-    branches: [master, dev]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [master]
+    paths-ignore: *ignore
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs of the same branch/PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   run_tests:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -37,37 +48,22 @@ jobs:
       MALLOC_MMAP_THRESHOLD_: 131072
       MALLOC_TRIM_THRESHOLD_: 131072
     steps:
-      - uses: actions/checkout@v4
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
+      - uses: actions/checkout@v7
         with:
-          version: "latest"
-      - name: Set up Python ${{ matrix.python-version }}
-        run: uv python install ${{ matrix.python-version }}
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: Install dependencies
-        run: |
-          uv sync --python ${{ matrix.python-version }} --group dev
-      - name: Debug environment (macOS)
+        run: uv sync --python ${{ matrix.python-version }} --group dev
+      - name: Debug environment and imports (macOS)
         if: runner.os == 'macOS'
         run: |
-          uv run python -c "import sys; print(f'Python: {sys.version}')"
-          uv run python -c "import platform; print(f'Platform: {platform.platform()}')"
-          uv run python -c "import torch; print(f'PyTorch: {torch.__version__}')"
-          uv run python -c "import torch; print(f'MPS available: {torch.backends.mps.is_available()}')"
-          uv run python -c "import os; print(f'Environment vars: CUDA_VISIBLE_DEVICES={os.environ.get(\"CUDA_VISIBLE_DEVICES\", \"not set\")}, MPS_AVAILABLE={os.environ.get(\"MPS_AVAILABLE\", \"not set\")}')"
-      - name: Test import of main modules (macOS debug)
-        if: runner.os == 'macOS'
-        run: |
-          uv run python -c "print('Testing basic imports...')"
-          uv run python -c "import torch; print('torch OK')"
-          uv run python -c "import cv2; print('opencv OK')"
-          uv run python -c "import kornia; print('kornia OK')"
-          uv run python -c "import pycolmap; print('pycolmap OK')"
-          uv run python -c "import deep_image_matching; print('deep_image_matching OK')"
-      - name: Test pytest collection (macOS debug)
-        if: runner.os == 'macOS'
-        run: |
-          uv run pytest --collect-only -v || echo "Collection failed, continuing..."
+          uv run python -c "import sys, platform, torch; print(sys.version, platform.platform(), torch.__version__, 'MPS:', torch.backends.mps.is_available())"
+          uv run python -c "import torch, cv2, kornia, pycolmap, deep_image_matching; print('imports OK')"
       - name: Test with pytest
         run: |
           uv run pytest -v --tb=short
