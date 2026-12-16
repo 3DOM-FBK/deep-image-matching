@@ -480,3 +480,20 @@ def test_sp_lg_pair_bruteforce(data_dir) -> None:
     feature_path, match_path = matcher.run()
     assert feature_path.exists()
     assert match_path.exists()
+
+
+def test_superpoint_open_runs_on_current_device(data_dir) -> None:
+    """SuperPoint-open must not require CUDA (it used to call .cuda() unconditionally)."""
+    prm = {
+        "dir": data_dir,
+        "pipeline": "superpoint_open+kornia_matcher",
+        "strategy": "sequential",
+        "overlap": 1,
+        "skip_reconstruction": True,
+        "graph": False,
+        "force": True,
+    }
+    matcher = dim.ImageMatcher(dim.Config(prm))
+    feature_path, match_path = matcher.run()
+    assert feature_path.exists()
+    assert match_path.exists()

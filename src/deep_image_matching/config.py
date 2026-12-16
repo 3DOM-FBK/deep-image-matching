@@ -340,7 +340,7 @@ opt_zoo = {
         "lighterglue",
         "superpoint_lightglue_pair",
     ],
-    "retrieval": ["netvlad", "openibl", "cosplace", "dir"],
+    "retrieval": ["netvlad", "openibl", "cosplace"],
     "matching_strategy": [
         "bruteforce",
         "sequential",

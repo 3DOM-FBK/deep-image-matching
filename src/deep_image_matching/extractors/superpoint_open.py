@@ -61,7 +61,6 @@ class SuperPointOpen(nn.Module):
                 nms_radius=conf["nms_radius"],
                 descriptor_dim=256,
             )
-            .cuda()
             .eval()
         )
         # Resolve weights path relative to this file's directory
@@ -72,7 +71,7 @@ class SuperPointOpen(nn.Module):
             / "weights"
             / "superpoint_v6_from_tf.pth"
         )
-        state_dict = torch.load(weights_path)
+        state_dict = torch.load(weights_path, map_location="cpu")
         self.net.load_state_dict(state_dict)
 
     def _forward(self, data):
@@ -146,7 +145,7 @@ class SuperPointOpenExtractor(ExtractorBase):
 
         # Extract features
         feats = self._extractor(
-            {"image": torch.from_numpy(image_np).to("cuda").float()}
+            {"image": torch.from_numpy(image_np).to(self._device).float()}
         )
         feats = {k.replace("keypoint_scores", "scores"): v for k, v in feats.items()}
         descs = feats["descriptors"][0].T

@@ -81,11 +81,6 @@ confs = {
         },
     },
     # Global descriptors
-    "dir": {
-        "output": "global-feats-dir",
-        "model": {"name": "dir"},
-        "preprocessing": {"resize_max": 1024},
-    },
     "netvlad": {
         "output": "global-feats-netvlad",
         "model": {"name": "netvlad"},
