@@ -15,8 +15,6 @@ features, so DIM does not duplicate it: geometry moves to pycolmap and DIM focus
 
 | # | | Branch | Scope | Needs |
 |---|---|---|---|---|
-| 0 | ✅ #121 | `chore/modernize-environment` | Python ≥3.11, pycolmap ≥4.2, MAGSAC default, Docker, CI | — |
-| 9 | ✅ #122 | `feature/oom-guard` | one out-of-memory guard | 0 |
 | 1 | ⬜ | `chore/torch-upgrade` | torch/kornia upgrade, remove deprecated APIs, deprecation warnings | 0 |
 | 2 | ⬜ | `refactor/pycolmap-storage` | pycolmap database as storage, evaluate dropping h5 | 0 |
 | 3 | ⬜ | `feature/lowres-matching` | cached low-res matching, one API and config key | 0 |
@@ -26,7 +24,8 @@ features, so DIM does not duplicate it: geometry moves to pycolmap and DIM focus
 | 6 | ⬜ | `feature/matchers-2026` | LoMa, FlexGlue, RoMa v2, SIFT+LightGlue | 3 |
 | 7 | ⬜ | `feature/coarse-reconstruction` | coarse SfM to guide matching | 3, 4 |
 | 8 | ⬜ | `feature/guided-matching` | full-res matching guided by the coarse model | 5, 7 |
-| 10 | ⬜ | `chore/slim-repo` | remove large unused files, optional history rewrite | 1 |
+| W | ⬜ | `chore/thirdparty-and-weights` | licence tiers for third-party code, weights downloaded on first use, remove weights and large files from the tree | 0 |
+| 10 | ⬜ | `chore/slim-repo` | optional history rewrite (the tree cleanup is in W) | W |
 | B | ⏸ | `test/benchmark-datasets` | shared benchmark datasets and metrics | 0 |
 
 Later: pycolmap-native pipelines, dense module, time series / fixed cameras, automatic OOM
@@ -42,23 +41,26 @@ Priority: very large datasets (#29) · subpixel refinement of matches · speed o
   new config.
 - Features: 16-bit images (#42) · keep match confidence (#22) · images from subfolders ·
   per-subfolder cameras (#45, step 4) · masks during extraction · drop unmatched features
-  (#30, step 2) · auto-download of all weights (step 10) · steerers + DeDoDe · more
+  (#30, step 2) · auto-download of all weights (step W) · steerers + DeDoDe · more
   hand-crafted features (AKAZE, affine SIFT) · better visualization and documentation.
 
 ## Needs a decision 🔶
 
 Nothing here has been changed in the code.
 
-- **Deprecation list vs docs:** step 1 plans warnings for SuperGlue, LoFTR, ORB,
-  KeyNet+AffNet+HardNet, SuperPoint-open, SRIF and the unused `alike`, but the docs commits
-  `273f91f` and `2a029f8` keep SuperPoint-open, SE2-LoFTR and SRIF as supported. Pick one.
-- **Probably obsolete:** Hydra for configuration (not a dependency) · GitHub submodules for
-  vendored code (patched copies, no `.gitmodules`) · the pydegensac >10000 tie-points issue
+- **Decided:** SuperGlue removed (licence); SRIF, RIPE and LiftFeat kept as minor approaches
+  but kept out of the PyPI package (step W). SuperPoint-open and SE2-LoFTR stay supported (docs
+  commits `273f91f`, `2a029f8`); step 1 deprecates only LoFTR, ORB, KeyNet+AffNet+HardNet
+  and removes `alike`: confirm that list.
+- **Probably obsolete:** Hydra for configuration (not a dependency) · the pydegensac >10000 tie-points issue
   (MAGSAC is the default now) · "scripts cannot import modules" (re-test) · Silk features,
   Pix4D OPF, Meshroom (not in the plan) · Docker Hub workflow (image is environment-only).
 - **Cleanup candidates:** `scripts/temp/` (6 scratch files tracked in git, including
   `deleate_static_matches.py`), `scripts/historical/`, `show_matches_x1y1x2y2format.py`.
 - **GUI** (`gui.py`): broken, Tk only, not in the roadmap: fix, rewrite or remove.
+- **Step W (licences, hosting):** submodule vs vendored-but-excluded for SRIF/RIPE/LiftFeat ·
+  contact the SRIF authors for a licence · where the SRIF binary comes from · mirror of weights
+  (see implementation.md).
 - **History rewrite** (step 10, part 2): needs the team; it breaks forks and hashes.
 - Open design choices: default low-res backend (after the step-6 benchmark) · replacing h5
   with direct pycolmap writes (step 2) · benchmark datasets and metrics (step B).
