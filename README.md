@@ -202,7 +202,7 @@ Contributions are welcome: see the [contributing guidelines](./CONTRIBUTING.md).
 
 ## To Do List
 
-Planned features and improvements: see the [TODO list](notes.md).
+Planned features and improvements: see the [TODO list and roadmap](plans/README.md).
 
 ## References
 
