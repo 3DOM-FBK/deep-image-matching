@@ -126,7 +126,7 @@ docker compose build          # the first time it downloads PyTorch, a few minut
 
 docker compose run --rm dim                                   # shell in the container (CPU)
 docker compose run --rm dim pytest                            # tests (CPU)
-docker compose run --rm dim python -m deep_image_matching --dir /data/my_images --pipeline superpoint+lightglue
+docker compose run --rm dim python -m deep_image_matching --dir /data/my_images --pipeline aliked+lightglue
 ```
 
 There are two services with the same image: `dim` (CPU) and `dim-gpu` (NVIDIA GPU, see below). Use `dim-gpu` instead of `dim` in the commands above to run on the GPU.

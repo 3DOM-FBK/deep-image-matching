@@ -7,7 +7,7 @@ DATA_DIR=assets
 DATASET=example_cyprus
 
 # Set the config and strategy
-SFM_CONFIG=superpoint+lightglue
+SFM_CONFIG=aliked+lightglue
 STRATEGY=bruteforce
 DENSE_CONFIG=loftr
 

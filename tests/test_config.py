@@ -191,3 +191,12 @@ if __name__ == "__main__":
     import pytest
 
     pytest.main([__file__])
+
+
+def test_default_pipeline_is_aliked_lightglue(monkeypatch) -> None:
+    import sys
+
+    from deep_image_matching.parser import parse_cli
+
+    monkeypatch.setattr(sys, "argv", ["dim", "--dir", "."])
+    assert parse_cli()["pipeline"] == "aliked+lightglue"

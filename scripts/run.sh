@@ -1,1 +1,1 @@
-python ./main.py --pipeline superpoint+lightglue --dir assets/pytest --strategy bruteforce --force --skip_reconstruction
+python ./main.py --pipeline aliked+lightglue --dir assets/pytest --strategy bruteforce --force --skip_reconstruction

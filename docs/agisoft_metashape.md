@@ -8,7 +8,7 @@ Then, you can export the solution into a [Bundler file format](https://www.cs.co
 To perform an automatic incremental reconstruction with pycolmap, you must first install pycolmap (see [Installation](installation.md)) and then run DIM omitting the `--skip_reconstruction` flag (see [Getting started](getting_started.md)).
 
 ```bash
-python -m deep_image_matching --dir ./assets/example_cyprus --pipeline superpoint+lightglue
+python -m deep_image_matching --dir ./assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 This will generate a `reconstruction` folder with the necessary files to import into Agisoft Metashape.

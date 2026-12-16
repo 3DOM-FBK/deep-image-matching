@@ -10,7 +10,7 @@ The repository includes demo files in the root directory that serve as example l
 These are meant to be **copied and customized** by users who want to use DIM as a Python library or create their own custom workflows.
 
 ```bash
-python demo.py --dir assets/example_cyprus --pipeline superpoint+lightglue
+python demo.py --dir assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 ## Utility Scripts
@@ -36,7 +36,7 @@ To visualize the results you can use the `show_matches.py` script. Pass to the `
 python3 ./scripts/show_matches.py \
   --images    "1 2" \
   --type      ids \
-  --database  ./assets/example_cyprus/results_superpoint+lightglue_matching_lowres_quality_high/database.db \
+  --database  ./assets/example_cyprus/results_aliked+lightglue_matching_lowres_quality_high/database.db \
   --imgsdir   ./assets/example_cyprus/images \
   --output    ./assets/example_cyprus/matches.png
 ```
@@ -47,7 +47,7 @@ or
 python3 ./scripts/show_matches.py \
   --images    "img01.jpg img02.jpg" \
   --type      names \
-  --database  ./assets/example_cyprus/results_superpoint+lightglue_matching_lowres_quality_high/database.db \
+  --database  ./assets/example_cyprus/results_aliked+lightglue_matching_lowres_quality_high/database.db \
   --imgsdir   ./assets/example_cyprus/images \
   --output    ./assets/example_cyprus/matches.png
 ```

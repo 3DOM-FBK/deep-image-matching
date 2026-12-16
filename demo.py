@@ -130,7 +130,7 @@ if __name__ == "__main__":
         # Define configuration for interactive use
         args = {
             "dir": "./assets/example_cyprus",
-            "pipeline": "superpoint+lightglue",
+            "pipeline": "aliked+lightglue",
             "strategy": "bruteforce",
             "quality": "medium",
             "tiling": "preselection",

@@ -5,7 +5,7 @@ DIM can export matches in OpenMVG-compatible format and execute a comprehensive 
 To run OpenMVG processing pass to `--openmvg` option the configuration file that containes path to the binaries and run for instance:
 
 ```
-python ./main.py --dir ./assets/example_cyprus --pipeline superpoint+lightglue --openmvg ./config/openmvg_win.yaml
+python ./main.py --dir ./assets/example_cyprus --pipeline aliked+lightglue --openmvg ./config/openmvg_win.yaml
 ```
 
 An example of openmvg configuration file for windows:

@@ -36,7 +36,7 @@ Key features:
 | LiftFeat        | 2025 | [link](https://www.arxiv.org/abs/2505.03422) | [link](https://github.com/lyp-deeplearning/LiftFeat) | supported |
 | XFeat           | 2024 | [link](https://arxiv.org/abs/2404.19174) | [link](https://github.com/verlab/accelerated_features) | supported |
 | DeDoDe          | 2024 | [link](https://arxiv.org/abs/2308.08479) | [link](https://github.com/Parskatt/DeDoDe) | only GPU  |
-| ALIKED          | 2023 | [link](https://arxiv.org/pdf/2304.03608) | [link](https://github.com/Shiaoming/ALIKED) | supported |
+| ALIKED          | 2023 | [link](https://arxiv.org/pdf/2304.03608) | [link](https://github.com/Shiaoming/ALIKED) | **default** (`aliked+lightglue`), BSD-3 |
 | DISK            | 2020 | [link](https://arxiv.org/abs/2006.13566) | [link](https://github.com/cvlab-epfl/disk) | supported |
 | SuperPoint      | 2018 | [link](https://arxiv.org/abs/1712.07629) | [link](https://github.com/magicleap/SuperPointPretrainedNetwork) | supported |
 | SuperPoint-open | 2018 | [link](https://arxiv.org/abs/1712.07629) | [link](https://github.com/rpautrat/SuperPoint) | open-source (MIT) SuperPoint |
@@ -57,7 +57,7 @@ Key features:
 
 Older pipelines (LoFTR, KeyNet+HardNet) still work but are deprecated and may be removed in a future release.
 
-> **SuperGlue has been removed** (version after 2.1.0): it is replaced by [LightGlue](https://github.com/cvg/LightGlue), a more recent and better matcher (faster, with the same SuperPoint features), and its non-commercial licence was incompatible with the rest of the package. Use `superpoint+lightglue` instead of `superpoint+superglue`.
+> **SuperGlue has been removed** (version after 2.1.0): it is replaced by [LightGlue](https://github.com/cvg/LightGlue), a more recent and better matcher (faster, with the same SuperPoint features), and its non-commercial licence was incompatible with the rest of the package. Use `aliked+lightglue` (the new default and recommended pipeline) or `superpoint+lightglue` instead of `superpoint+superglue`.
 
 ### Supported SfM software
 
@@ -150,10 +150,10 @@ Environment image and compose files for CPU and NVIDIA GPU: see [Using Docker](h
 
 ### Quick start with the demo
 
-`demo.py` (and the equivalent `demo.ipynb`) runs the complete pipeline, from feature extraction to 3D reconstruction, on the example dataset:
+The default pipeline is **`aliked+lightglue`** (ALIKED features matched with LightGlue); `--pipeline` can be omitted. `demo.py` (and the equivalent `demo.ipynb`) runs the complete pipeline, from feature extraction to 3D reconstruction, on the example dataset:
 
 ```bash
-python demo.py --dir assets/example_cyprus --pipeline superpoint+lightglue
+python demo.py --dir assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 ### Command Line Interface
@@ -167,7 +167,7 @@ python -m deep_image_matching --help
 For example, to run the matching with SuperPoint and LightGlue on the example_cyprus dataset:
 
 ```bash
-python -m deep_image_matching --dir assets/example_cyprus --pipeline superpoint+lightglue
+python -m deep_image_matching --dir assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 The `--dir` parameter defines the processing directory, where all the results are saved. It must contain a subfolder named **images** with the images to process. Use `--gpu <index>` to choose a GPU (default: GPU 0 if available, otherwise CPU). For images rotated by multiples of 90°, try `--pipeline superpoint+lightglue_pair`.

@@ -12,7 +12,7 @@ For a quick start, check out the demo files that demonstrate basic usage with th
 - `demo.ipynb` - Interactive notebook version of the demo
 
 ```bash
-python demo.py --dir assets/example_cyprus --pipeline superpoint+lightglue
+python demo.py --dir assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 ## Run Deep-Image-Matching
@@ -25,15 +25,15 @@ Before running the CLI, check the options with:
 python -m deep_image_matching --help
 ```
 
-The minimal required options are:
+The only required option is `--dir`; the pipeline is optional:
 
 - `--dir` `-d`: the path of the 'project directory', i.e., the directory containing a folder named 'images', with all the images to be processed, and where the output will be saved
-- `--pipeline` `-p`: the name of pipeline (i.e., the combination of local feature extractor and matcher) to use (e.g., "superpoint+lightglue"). See the [Pipelines](#pipelines) section for more details.
+- `--pipeline` `-p`: (optional, default `aliked+lightglue`) the name of pipeline (i.e., the combination of local feature extractor and matcher) to use (e.g., "aliked+lightglue", the default). See the [Pipelines](#pipelines) section for more details.
 
 Example:
 
 ```bash
-python -m deep_image_matching --dir ./assets/example_cyprus --pipeline superpoint+lightglue
+python -m deep_image_matching --dir ./assets/example_cyprus --pipeline aliked+lightglue
 ```
 
 Other optional parameters are:
@@ -53,7 +53,7 @@ Other optional parameters are:
 Finally, there are some 'strategy-dependent' options (i.e., options that are used only with specific strategies). See [Matching strategies](#matching-strategies) section for more information. These options are:
 
 - `--overlap`: if 'strategy' is set to 'sequential', set the number of images that are sequentially matched in the sequence (default: `1`)
-- `--global_feature`: if `strategy` is set to `retrieval`, set the global descriptor to use for image retrieval. Options are: "netvlad", "openibl", "cosplace", "dir" (default: `netvlad`).
+- `--global_feature`: if `strategy` is set to `retrieval`, set the global descriptor to use for image retrieval. Options are: "netvlad", "openibl", "cosplace" (default: `netvlad`).
 - `--pair_file`: if `strategy` is set to `custom_pairs`, set the path to the text file containing the pairs of images to be matched. (default: `None`).
 
 ### Library usage
@@ -87,10 +87,10 @@ The `pipeline` parameter defines the combination of local feature extractor and 
 
 Possible configurations are:
 
+- aliked+lightglue (**default and recommended**)
+- disk+lightglue
 - superpoint+lightglue
 - superpoint+lightglue_fast
-- disk+lightglue
-- aliked+lightglue
 - aliked+kornia_matcher (i.e., ALIKED + Nearest Neighbor matcher)
 - orb+kornia_matcher (i.e., ORB (OpenCV) + Nearest Neighbor matcher)
 - sift+kornia_matcher (i.e., sift (OpenCV) + Nearest Neighbor matcher)
@@ -125,7 +125,7 @@ The matching strategy defines how the pairs of images to be matches are selected
 - `matching_lowres`: the images are first matched at low resolution (resizing images with the longest edge to 1000 px) and candidates are selected based on the number of matches (the minimum number of matches is 20). Once the candidate pairs are selected, the images are matched at the desired resolution, specified by the `Quality` parameter in the configuration. This is the default option and the recommended strategy, especially for large datasets.
 - `bruteforce`: all the possible pairs of images are matched. This is is useful in case of very challenging datasets, where some image pairs may be rejected by the previous strategies, but it can take significantly more time for large datasets.
 - `sequential`: the images are matched sequentially, i.e., the first image is matched with the second, the second with the third, and so on. The number of images to be matched sequentially is defined by the `--overlap` option in the CLI. This strategy is useful for datasets where the images are taken sequentially, e.g., from a drone or a car.
-- `retrieval`: the images are first matched based with a global descriptor to select the pairs. The global descriptor to be used is defined by the `--retrieval` option in the CLI. Available global descriptors are: "netvlad", "openibl", "cosplace", "dir".
+- `retrieval`: the images are first matched based with a global descriptor to select the pairs. The global descriptor to be used is defined by the `--retrieval` option in the CLI. Available global descriptors are: "netvlad", "openibl", "cosplace".
 - `custom_pairs`: the pairs of images to be matched are defined in a text file. The path to the text file is defined by the `--pairs` option in the CLI. The text file must contain one pair of images per line, separated by a space. The images must be identified by their full name (i.e., the name of the image file with the extension).
   For example:
 

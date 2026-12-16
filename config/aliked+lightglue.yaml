@@ -1,22 +1,23 @@
-# User configuration file
+# User configuration file for the default pipeline (ALIKED + LightGlue)
 
 general:
   tile_size: (1400, 1200)
-  geom_verification: pydegensac
+  geom_verification: MAGSAC
   min_inliers_per_pair: 10
   min_inlier_ratio_per_pair: 0.25
 
 extractor:
-  name: "disk"
-  max_keypoints: 8000 # -1 no limits
-  nms_window_size: 5
-  detection_threshold: 0.0
-  pad_if_not_divisible: True
+  name: "aliked"
+  model_name: "aliked-n16rot"
+  max_num_keypoints: 4000
+  detection_threshold: 0.2
+  nms_radius: 3
 
 matcher:
   name: "lightglue"
+  n_layers: 9
   flash: True # enable FlashAttention if available
   mp: False # enable mixed precision
   depth_confidence: 0.95 # early stopping, disable with -1
   width_confidence: 0.99 # point pruning, disable with -1
-  filter_threshold: 0.10 # match threshold
+  filter_threshold: 0.1 # match threshold

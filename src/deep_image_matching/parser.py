@@ -38,9 +38,9 @@ def parse_cli() -> dict:
         "-p",
         "--pipeline",
         type=str,
-        help="Define the pipeline (combination of local feature extractor and matcher) to use for the matching.",
+        help="Define the pipeline (combination of local feature extractor and matcher) to use for the matching (default: aliked+lightglue).",
         choices=Config.get_pipelines(),
-        required=True,
+        default="aliked+lightglue",
     )
     parser.add_argument(
         "-c",

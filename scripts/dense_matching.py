@@ -1,4 +1,4 @@
-# 1. run matching with a feature-based approach (e.g., superpoint+lightglue)
+# 1. run matching with a feature-based approach (e.g., aliked+lightglue)
 # 2. run reconstruction with pycolmap and export the reconstruction as text file
 # 3. run dense matching with a detector_free approach using the camera poses from the feature-based reconstruction (i.e., triangulate points with COLMAP trinaulator API)
 
