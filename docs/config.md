@@ -13,7 +13,7 @@ For example, in the `config/sift.yaml` file, under the general section, paramete
 ```
 general:
   tile_size: (2400, 2000)
-  geom_verification: pydegensac
+  geom_verification: MAGSAC
   min_inliers_per_pair: 10
   min_inlier_ratio_per_pair: 0.25
 

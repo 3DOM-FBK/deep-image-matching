@@ -190,7 +190,7 @@ if __name__ == "__main__":
     rng = np.random.default_rng(12345)
     kpts0 = rng.random((100, 2))
     kpts1 = rng.random((100, 2))
-    method = GeometricVerification.PYDEGENSAC
+    method = GeometricVerification.MAGSAC
     F, mask = geometric_verification(
         kpts0=kpts0,
         kpts1=kpts1,

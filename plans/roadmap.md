@@ -25,6 +25,7 @@ features, so DIM does not duplicate it: geometry moves to pycolmap and DIM focus
 | 7 | ⬜ | `feature/coarse-reconstruction` | coarse SfM to guide matching | 3, 4 |
 | 8 | ⬜ | `feature/guided-matching` | full-res matching guided by the coarse model | 5, 7 |
 | W | ⬜ | `chore/thirdparty-and-weights` | licence tiers for third-party code, weights downloaded on first use, remove weights and large files from the tree | 0 |
+| H | ⬜ | `refactor/remove-hloc` | remove the vendored hloc (SuperPoint/DISK wrappers, retrieval rewritten on DIM's own extractors) | 0 |
 | 10 | ⬜ | `chore/slim-repo` | optional history rewrite (the tree cleanup is in W) | W |
 | B | ⏸ | `test/benchmark-datasets` | shared benchmark datasets and metrics | 0 |
 

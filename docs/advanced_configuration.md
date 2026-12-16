@@ -10,7 +10,7 @@ The 'general' section contains general parameters for the processing (in additio
 - `tile_size`: size of the tiles defined as a Tuple (width, height) in pixel (default `(2400, 2000)`),
 - `tile_overlap`: the tiles can be overlapped by a certain amount of pixel to avoid features/matches detected close to the tile borders (default `10`),
 - `min_matches_per_tile`: the minimum number of matches per each tile. Below this number, the matches are rejected because they are considered not robust enough (default `10`),
-- `geom_verification`: defines the geometric verification method to be used. Available options are: `NONE` (no geometric verification), `PYDEGENSAC` (use pydegensac, optional extra `degensac`; falls back to MAGSAC if not installed), `MAGSAC` (use opencv MAGSAC). (default `GeometricVerification.MAGSAC`),
+- `geom_verification`: defines the geometric verification method to be used. Available options are: `NONE` (no geometric verification), `MAGSAC` (use OpenCV MAGSAC, **the default**), `PYDEGENSAC` (use pydegensac, optional extra `degensac`; falls back to MAGSAC if not installed). Other OpenCV methods (`RANSAC`, `LMEDS`, `RHO`, `USAC_*`) are also available (default `GeometricVerification.MAGSAC`),
 - `gv_threshold`: the threshold for the geometric verification (default `4`),
 - `gv_confidence`: the confidence for the geometric verification (default `0.99999`),
 - `min_inliers_per_pair`: the minimum number of inliers matches per image pair (default `15`),
@@ -33,8 +33,8 @@ Please, note that different extractors or matchers may have different parameters
 
 ```yaml
 extractor:
-  name: "superpoint"
-  max_keypoints: 8000
+  name: "aliked"
+  max_num_keypoints: 8000
 
 matcher:
   name: "lightglue"
@@ -42,7 +42,7 @@ matcher:
 ```
 
 Note, that you can use an arbitrary number of parameters for each configuration section ("general", "extractor", "matcher"): you can set only one parameter or all of them, depending on your needs.
-Here is an example of `config.yaml` file for the `superpoint+lightglue` pipeline:
+Here is an example of `config.yaml` file for the `superpoint+lightglue` pipeline (the default pipeline, `aliked+lightglue`, has its own example in `config/aliked+lightglue.yaml`):
 
 <details>
 
@@ -54,7 +54,7 @@ general:
   tile_overlap: 10
   tile_preselection_size: 1000,
   min_matches_per_tile: 10,
-  geom_verification: "PYDEGENSAC", # or NONE, PYDEGENSAC, MAGSAC
+  geom_verification: "MAGSAC", # or NONE, PYDEGENSAC, MAGSAC
   gv_threshold: 4,
   gv_confidence: 0.99999,
   min_inliers_per_pair: 10

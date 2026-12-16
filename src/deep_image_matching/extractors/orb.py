@@ -76,7 +76,7 @@ if __name__ == "__main__":
             "tile_selection": TileSelection.PRESELECTION,
             "tile_grid": [3, 3],
             "tile_overlap": 50,
-            "geom_verification": GeometricVerification.PYDEGENSAC,
+            "geom_verification": GeometricVerification.MAGSAC,
             "output_dir": "sandbox",
         },
         "extractor": {"name": "orb"},

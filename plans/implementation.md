@@ -18,8 +18,8 @@ pick one up and continue. The short status view is in [roadmap.md](roadmap.md).
 - **Environment:** `requires-python>=3.11` (tested 3.11–3.13), `pycolmap>=4.2`, extras
   `degensac` and `se2loftr`, `opencv-contrib`/`pytorch_lightning`/`joblib` dropped, `dev`
   group, version only in `pyproject.toml`, markers `gpu` and `assets`, CI on 3.11/3.13.
-- **Verification:** MAGSAC (OpenCV) is the default wherever the code picks one; pydegensac
-  and the other OpenCV methods stay as options; configs that set `pydegensac` are unchanged.
+- **Verification:** MAGSAC (OpenCV) is the default wherever the code picks one, and the shipped
+  `config/*.yaml` files and docs use it too; pydegensac and the other OpenCV methods stay as options.
 - **Docker:** environment-only image, compose services `dim` (CPU) and `dim-gpu`; GPU suite runs on the workstation.
 - **Also:** `master` 2.1.0 merged (`superpoint+lightglue_pair`, `--gpu`, new scripts); ruff
   target `py311` with formatter and safe autofixes; README modernized.
@@ -165,7 +165,7 @@ licence marked *verify* must be read upstream before the step is finalised.
 
 **Done (first commit of this branch):** SuperGlue removed: matcher, `superpoint+superglue` config, hloc matcher/confs and the unused `hloc/pipelines`, docs and README note. Its `models/superpoint.py` is the SuperPoint network used by the `superpoint` extractor and by hloc/pair selection, so it moved to `thirdparty/SuperPoint_magicleap/` (with its licence). Both it and `LightGlue/lightglue/superpoint.py` carry the Magic Leap banner and differ in details (descriptor shape, border removal order, sampling), so switching to a single implementation needs a results comparison: open item, with the SuperPoint licence question.
 
-**hloc pruned:** `thirdparty/hloc` went from 68 files to 14 (about 1.5k lines): only what DIM imports remains (SuperPoint and DISK wrappers, global-descriptor extractors, `extract_features`, `pairs_from_retrieval`, their `utils`). Unused scripts, pipelines, matchers, D2-Net/R2D2/DoG extractors and the matching `confs` are gone. Next: remove hloc completely (SuperPoint wrapper duplicated in `extractors/superpoint.py`, DISK from LightGlue/kornia, retrieval rewritten on DIM's own extractors; keep an Apache notice). The `dir` retrieval extractor needs `dirtorch`/`gdown` from a missing `third_party` folder, so it is already broken: fix or drop it.
+**hloc pruned:** `thirdparty/hloc` went from 68 files to 14 (about 1.5k lines): only what DIM imports remains (SuperPoint and DISK wrappers, global-descriptor extractors, `extract_features`, `pairs_from_retrieval`, their `utils`). Unused scripts, pipelines, matchers, D2-Net/R2D2/DoG extractors and the matching `confs` are gone. Next: remove hloc completely (SuperPoint wrapper duplicated in `extractors/superpoint.py`, DISK from LightGlue/kornia, retrieval rewritten on DIM's own extractors; keep an Apache notice). The broken `dir` retrieval option (missing `dirtorch`) was removed. Full removal: step H.
 
 **Decisions taken:** SuperGlue is removed (code, weights, `matchers/superglue.py`, config
 and docs entries; LightGlue replaces it). SRIF, RIPE and LiftFeat are kept as minor
@@ -229,6 +229,52 @@ non-Windows or when the binary is missing.
 after its first-use download (and offline after `--all`); wheel and sdist well under 100 MB;
 every shipped file has a documented licence; no weights in the tree.
 Does not shrink the clone (history keeps the blobs): see step 10 part 2.
+
+### H — `refactor/remove-hloc`
+Remove `thirdparty/hloc` (14 files left after the prune). DIM uses it for three things only;
+none needs a vendored copy. Independent of W; do it before or after, in its own PR.
+
+**What uses hloc today**
+| Use | hloc file | Callers | Replacement |
+|---|---|---|---|
+| SuperPoint wrapper | `extractors/superpoint.py` | `pairs_generator.py`, `low_resolution.py`, `matchers/matcher_base.py` (2x), `matchers/superpoint_lightglue_pair.py` | `SuperPoint` class already in `extractors/superpoint.py` (same code) |
+| DISK wrapper | `extractors/disk.py` | `extractors/disk.py` | call `kornia.feature.DISK.from_pretrained` directly (what the wrapper does) |
+| Image retrieval | `extract_features.py`, `pairs_from_retrieval.py`, `utils/{io,parsers,base_model,read_write_model}`, hloc copies of the NetVLAD/CosPlace/OpenIBL extractors | `image_retrieval.py` (via `pairs_generator.retrieval`), `scripts/globaldes_kmeans.py` | rewrite on DIM's own `extractors/{netvlad,cosplace,openibl}.py`, which already exist as duplicates built on `utils/hloc_base_model.py` |
+
+**Steps**
+1. **Equivalence reference (before touching code):** with the current code, save on a few
+   images (e.g. `assets/pytest`, `example_temple_baal`): SuperPoint keypoints/descriptors for
+   each `sp_cfg` used by the callers, DISK features, and the retrieval pairs for NetVLAD
+   (needs the weights download). Keep them outside git.
+2. **SuperPoint:** callers import `SuperPoint` from `extractors/superpoint.py`. Defaults
+   differ and must be passed explicitly: hloc `fix_sampling=True` and
+   `keypoint_threshold=0.001`, DIM's copy `False` and `0.005`; the callers set
+   `nms_radius`, `max_keypoints`, `keypoint_threshold` but **not** `fix_sampling` (so they
+   rely on `True`). Also replace the module-level monkeypatch
+   `superpoint.sample_descriptors = ...` (it changes the sampling for every SuperPoint in the
+   process once one instance with `fix_sampling=True` exists) with a per-instance option in
+   `thirdparty/SuperPoint_magicleap/superpoint.py`. Check outputs equal the reference.
+3. **DISK:** inline the kornia call; check outputs equal the reference.
+4. **Retrieval:** rewrite `image_retrieval.py` (about 100 lines, no h5 file):
+   read images (resize to 1024 on the long side, as hloc `resize_max`), run the DIM global
+   extractor in batches of 1, stack descriptors, similarity `desc @ desc.T`, top-`k`
+   (`max_track_length = 10` today) per image, drop self-pairs and duplicates, return the list
+   of pairs. Also expose `extract_global_descriptors(imgs_dir, name)` for
+   `scripts/globaldes_kmeans.py`. While there: today `ImageRetrieval` does
+   `shutil.rmtree(outs_dir)` on the pairs output folder and calls `quit()` on errors; use a
+   subfolder or none, and raise instead.
+5. **Delete** `thirdparty/hloc`. Keep `LICENSES/HLOC` and a header in
+   `utils/hloc_base_model.py` saying it is adapted from hloc (Apache-2.0); consider renaming
+   it to `utils/base_model.py`. Replace the "Powered by hloc" README badge with a credit line
+   in the acknowledgements.
+6. **Tests (short):** top-k pair logic with a fake extractor (no download); SuperPoint
+   defaults and `fix_sampling` per instance; the existing SP+LG pipeline tests; one
+   `slow`-marked retrieval test with real NetVLAD weights.
+
+**Acceptance:** no import of `hloc` left; SuperPoint and DISK outputs identical to the
+reference; retrieval pairs equal to the reference for NetVLAD (or differences explained);
+`pip install` of the built wheel works in a clean venv; `thirdparty/hloc` gone.
+Risk: medium (retrieval has no test today). Size: S–M.
 
 ### 10 — `chore/slim-repo`
 Depends on step W, which removes the weights, notebooks and tier-2 code from the tree; what is left here is the history rewrite and anything W did not cover.

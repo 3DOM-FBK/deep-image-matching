@@ -3,7 +3,7 @@
 general:
   tile_size: (2400, 2200)
   tile_overlap: 50
-  geom_verification: pydegensac
+  geom_verification: MAGSAC
   gv_threshold: 6
   gv_confidence: 0.9999
   min_matches_per_tile: 10
