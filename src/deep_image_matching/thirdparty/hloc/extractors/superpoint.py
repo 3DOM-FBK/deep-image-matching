@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from ...SuperGluePretrainedNetwork.models import superpoint
+from ...SuperPoint_magicleap import superpoint
 from ..utils.base_model import BaseModel
 
 

@@ -127,20 +127,6 @@ confs = {
             "filter_threshold": 0.1,  # match threshold
         },
     },
-    "superpoint+superglue": {
-        "extractor": {
-            "name": "superpoint",
-            "nms_radius": 3,
-            "keypoint_threshold": 0.0005,
-            "max_keypoints": 4096,
-        },
-        "matcher": {
-            "name": "superglue",
-            "weights": "outdoor",
-            "match_threshold": 0.3,
-            "sinkhorn_iterations": 100,
-        },
-    },
     "superpoint+kornia_matcher": {
         "extractor": {
             "name": "superpoint",
@@ -344,7 +330,6 @@ opt_zoo = {
         "xfeat",
     ],
     "matchers": [
-        "superglue",
         "lightglue",
         "loftr",
         "se2loftr",

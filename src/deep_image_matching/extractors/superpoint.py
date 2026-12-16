@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from ..thirdparty.SuperGluePretrainedNetwork.models import superpoint
+from ..thirdparty.SuperPoint_magicleap import superpoint
 from .extractor_base import ExtractorBase
 
 # TODO: Use Superpoint implementation from LightGlue

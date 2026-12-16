@@ -22,7 +22,6 @@ class Pipeline(Enum):
     """Enumeration for pipeline approaches."""
 
     SUPERPOINT_LIGHTGLUE = 0
-    SUPERPOINT_SUPERGLUE = 1
     DISK_LIGHTGLUE = 2
     ALIKED_LIGHTGLUE = 3
     ORB_KORNIA_MATCHER = 4

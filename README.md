@@ -55,7 +55,9 @@ Key features:
 | SRIF | - | - | - | rotation-invariant, runs the SRIF executable; needs the `degensac` extra |
 | Nearest Neighbor | - | - | - | from Kornia |
 
-Older pipelines (SuperGlue, LoFTR, KeyNet+HardNet) still work but are deprecated and may be removed in a future release.
+Older pipelines (LoFTR, KeyNet+HardNet) still work but are deprecated and may be removed in a future release.
+
+> **SuperGlue has been removed** (version after 2.1.0): it is replaced by [LightGlue](https://github.com/cvg/LightGlue), a more recent and better matcher (faster, with the same SuperPoint features), and its non-commercial licence was incompatible with the rest of the package. Use `superpoint+lightglue` instead of `superpoint+superglue`.
 
 ### Supported SfM software
 

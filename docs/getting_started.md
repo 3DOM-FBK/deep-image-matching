@@ -89,7 +89,6 @@ Possible configurations are:
 
 - superpoint+lightglue
 - superpoint+lightglue_fast
-- superpoint+superglue
 - disk+lightglue
 - aliked+lightglue
 - aliked+kornia_matcher (i.e., ALIKED + Nearest Neighbor matcher)

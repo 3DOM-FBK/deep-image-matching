@@ -4,10 +4,6 @@
 | -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
 | <img src='./assets/matches_sift.gif' height="100"> | <img src='./assets/matches_joined.gif' height="100"> | <img src='./assets/orientation_deep.gif' height="100"> | <img src='./assets/roma_dense.gif' height="100"> |
 
-| SIFT                                               | SUPERGLUE                                              |
-| -------------------------------------------------- | ------------------------------------------------------ |
-| <img src='./assets/temple_rsift.gif' height="165"> | <img src='./assets/temple_superglue.gif' height="165"> |
-
 Multivew matcher for SfM software. Support both deep-learning based and hand-crafted local features and matchers and export keypoints and matches directly in a COLMAP database or to Agisoft Metashape by importing the reconstruction in Bundler format. Now, it supports both OpenMVG and MicMac. Feel free to collaborate!
 
 While `dev` branch is more frequently updated, `master` is the default more stable branch and is updated from `dev` less frequently. If you are looking for the newest developments, please switch to `dev`.
@@ -26,7 +22,7 @@ Key features:
 | Supported Extractors               | Supported Matchers                                        |
 | ---------------------------------- | --------------------------------------------------------- |
 | &check; SuperPoint                 | &check; Lightglue (with Superpoint, Disk, and ALIKED)     |
-| &check; DISK                       | &check; SuperGlue (with Superpoint)                       |
+| &check; DISK                       | &#x2610; ~~SuperGlue~~ (removed, replaced by LightGlue)  |
 | &check; ALIKE                      | &check; LoFTR                                             |
 | &check; ALIKED                     | &#x2610; SE2-LoFTR                                        |
 | &#x2610; Superpoint free           | &check; Nearest neighbor (with KORNIA Descriptor Matcher) |
