@@ -29,7 +29,7 @@ def save_output_graph(G: nx.Graph, path: str | Path) -> None:
 
     # HTML template for view graph details panel
     template_path = TEMPLATE_DIR / "template.html"
-    nt.set_template(str(template_path))
+    nt.set_template_dir(str(template_path.parent), template_path.name)
     print(f"Using template: {template_path}")
     nt.from_nx(G)
     nt.toggle_physics(False)
@@ -74,17 +74,6 @@ def view_graph(db: str | Path, output_dir: str | Path, imgs_dir: str | Path) -> 
     db_path = Path(db)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    # Get current working directory and make imgs_path relative to it
-    cwd = Path.cwd()
-    imgs_path = Path(imgs_dir).resolve()
-
-    # Calculate relative path from current working directory to images
-    try:
-        imgs_relative_to_cwd = imgs_path.relative_to(cwd)
-    except ValueError:
-        # If images are not under cwd, use absolute path
-        imgs_relative_to_cwd = imgs_path
 
     con = sqlite3.connect(str(db_path))
     cur = con.cursor()
