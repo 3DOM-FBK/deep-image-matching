@@ -89,6 +89,7 @@ Possible configurations are:
 
 - superpoint+lightglue
 - superpoint+lightglue_fast
+- superpoint+flexglue (needs the `flexglue` package, see [Optional dependencies](installation.md#optional-dependencies))
 - superpoint+superglue
 - disk+lightglue
 - aliked+lightglue

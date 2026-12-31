@@ -45,6 +45,7 @@ The extras have these roles:
 
 - `degensac`: [pydegensac](https://github.com/ducha-aiki/pydegensac). Without it, deep-image-matching uses MAGSAC from OpenCV (the default `geom_verification`), and a request for `PYDEGENSAC` falls back to MAGSAC with a warning.
 - `se2loftr`: `e2cnn` and `yacs`, needed only by the SE2-LoFTR matcher.
+- [FlexGlue](https://github.com/cvg/FlexGlue), needed only by the `superpoint+flexglue` pipeline, is not on PyPI and therefore not an extra. Install it in the environment of DIM with `uv pip install git+https://github.com/cvg/FlexGlue.git`. The next `uv sync` removes it, unless it is run with `--inexact`. The weights (about 570 MB) are downloaded at the first use. They contain the DINOv3 backbone, which has [its own license](https://github.com/cvg/FlexGlue/blob/main/DINOv3_LICENSE.md).
 - The `dev` group is not part of the published package: it only exists in a clone of the repository.
 
 ### Using DIM from another project

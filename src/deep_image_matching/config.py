@@ -127,6 +127,22 @@ confs = {
             "filter_threshold": 0.1,  # match threshold
         },
     },
+    "superpoint+flexglue": {
+        "extractor": {
+            "name": "superpoint",
+            "nms_radius": 3,
+            "keypoint_threshold": 0.0005,
+            "max_keypoints": 2048,
+        },
+        "matcher": {
+            # Refer to https://github.com/cvg/FlexGlue for the meaning of the parameters
+            "name": "flexglue",
+            "n_layers": 9,
+            "filter_threshold": 0.1,  # match threshold
+            "max_distance_px": 3.0,  # in pixels of the 512x512 input
+            "min_covisibility": 0.0,  # reject image pairs below this covisibility score
+        },
+    },
     "superpoint+superglue": {
         "extractor": {
             "name": "superpoint",
@@ -346,6 +362,7 @@ opt_zoo = {
     "matchers": [
         "superglue",
         "lightglue",
+        "flexglue",
         "loftr",
         "se2loftr",
         "srif",
