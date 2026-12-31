@@ -37,10 +37,7 @@ class AlikedExtractor(ExtractorBase):
 
         # Load extractor
         cfg = self.config.get("extractor")
-        if self._device == "cuda" and torch.cuda.is_available():
-            self._extractor = ALIKED(**cfg).cuda()
-        else:
-            self._extractor = ALIKED(**cfg)
+        self._extractor = ALIKED(**cfg).to(self._device)
 
     @torch.no_grad()
     def _extract(self, image: np.ndarray) -> np.ndarray:

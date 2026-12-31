@@ -49,6 +49,7 @@ Key features:
 | Algorithm | Year | Paper link | Github link | Notes |
 | --------- | ---- | ----------- | ---------- | ----- |
 | LightGlue | 2023 | [link](https://arxiv.org/pdf/2306.13643) | [link](https://github.com/cvg/LightGlue) | with SuperPoint, DISK, and ALIKED; `superpoint+lightglue_pair` also tries 4 image rotations |
+| FlexGlue | 2026 | [link](https://arxiv.org/abs/2610.32976) | [link](https://github.com/cvg/FlexGlue) | with SuperPoint, robust to image rotations; [installed separately](https://3dom-fbk.github.io/deep-image-matching/installation/#optional-dependencies) |
 | LighterGlue | 2023 | [link](https://arxiv.org/pdf/2306.13643) | [link](https://github.com/cvg/LightGlue) | with XFeat |
 | RoMa | 2023 | [link](https://arxiv.org/abs/2305.15404) | [link](https://github.com/Parskatt/RoMa) | dense |
 | SE2-LoFTR | 2022 | [link](https://arxiv.org/abs/2204.10144) | - | rotation-invariant LoFTR; needs the `se2loftr` extra |

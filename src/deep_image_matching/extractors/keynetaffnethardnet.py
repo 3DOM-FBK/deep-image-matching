@@ -31,10 +31,7 @@ class KeyNet(ExtractorBase):
     @torch.no_grad()
     def _extract(self, image: np.ndarray) -> np.ndarray:
         image = K.image_to_tensor(image, False).float() / 255.0
-        if self._device == "cpu":
-            image = image.cpu()
-        if self._device == "cuda":
-            image = image.cuda()
+        image = image.to(self._device)
         keypts = self._extractor(image)
         laf = keypts[0].cpu().detach().numpy()
         kpts = keypts[0].cpu().detach().numpy()[-1, :, :, -1]
